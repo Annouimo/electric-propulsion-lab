@@ -7,9 +7,10 @@
 在 projects/1d-pic 下执行：
 
 ```sh
-uv sync
-uv run pytest
-uv run python experiments/free_drift.py
+uv sync --locked
+uv run --locked python -c "import pic1d; print(pic1d.__file__)"
+uv run --locked pytest
+uv run --locked python experiments/free_drift.py
 ```
 
 结果写到 runs/free_drift.npz，标记 model=free_drift_demo。记录包含初始和最终状态、每步时间、位置、速度、权重。分析读取不依赖仿真器。
@@ -22,8 +23,44 @@ uv run python experiments/free_drift.py
 4. recording/recorder.py、analysis/result.py：独立复制、保存与读取。
 5. tests/test_free_drift.py 与实验脚本：解析解与历史验证。
 
+## 安装与验证
+
+在 Linux x86_64 上，使用 uv 0.13.9 分别为 CPython 3.12.14 和 3.14.7 创建全新虚拟环境。按上面的命令安装 `uv.lock` 锁定的依赖（NumPy 2.5.5、pytest 9.2.0）后，两个环境均从 `src/pic1d/__init__.py` 导入，3 项测试通过。示例记录了两颗粒子的 11 帧位置，与解析解 `x(t) = x(0) + vx*t` 的最大绝对误差为 `2.22e-16 m`，容差为 `1e-12 m`。
+
+研究者报告的 macOS arm64、CPython 3.14.7 导入失败待复现和定位。Linux 两个环境安装的 editable `.pth` 均指向项目的 `src`。如原 macOS 环境仍有故障，可在项目目录执行以下只读探针。它只输出版本和布尔值，便于判断 editable 路径是否生效或是否安装了导入钩子。
+
+```sh
+uv run --no-sync python - <<'PY'
+import importlib.util
+import platform
+import site
+import sys
+from pathlib import Path
+
+src = Path("src").resolve()
+pth_files = [
+    pth
+    for directory in site.getsitepackages()
+    for pth in Path(directory).glob("*pic1d*.pth")
+]
+lines = [line for pth in pth_files for line in pth.read_text().splitlines()]
+print(platform.system(), platform.machine(), platform.python_version())
+print("venv:", sys.prefix != sys.base_prefix, "no_site:", bool(sys.flags.no_site))
+print("editable_pth:", bool(pth_files))
+print("pth_points_to_src:", any(
+    not line.startswith(("import ", "import\t", "#"))
+    and bool(line.strip())
+    and (pth.parent / line.rstrip()).resolve() == src
+    for pth in pth_files for line in pth.read_text().splitlines()
+))
+print("pth_import_hook:", any(line.startswith(("import ", "import\t")) for line in lines))
+print("src_on_path:", any(Path(entry).resolve() == src for entry in sys.path))
+print("pic1d_discoverable:", importlib.util.find_spec("pic1d") is not None)
+PY
+```
+
 ## 暂定实现与限制
 
-Python >=3.12，NumPy 2.x，pytest 8/9，setuptools 构建；版本选择为初始工程候选。uv.lock 尚未生成（开发环境无网络）；首次 uv sync 后需审核并提交锁文件。当前仅以已有 Python 3.13、NumPy 2.3.5、pytest 9.0.2 在本地副本运行测试，3 项通过，实验解析解检查通过；未验证 uv 安装或远端执行。
+项目要求 Python >=3.12，使用 NumPy 2.x、pytest 8/9 和 setuptools 构建。
 
 固定长度粒子数组、内存中累计的快照与 NPZ 是临时实现，不代表最终粒子池、结果格式或时间层设计。尚无完整输入配置元数据、变长记录、场求解、Boris、边界、注入和检查点。禁止把结果作为实际任务工况。下一步人工审核后研究给定电磁场中的单粒子运动。
