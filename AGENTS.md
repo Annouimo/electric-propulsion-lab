@@ -1,6 +1,6 @@
 # AI 协作约定
 
-在本仓库开展学习、研究和开发前，阅读 [LEARNING.md](LEARNING.md) 与 [ROADMAP.md](ROADMAP.md)。
+在本仓库开展学习、研究和开发前，阅读 [LEARNING.md](LEARNING.md)、[ROADMAP.md](ROADMAP.md) 与 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 重要代码的新增或修改必须以待人工审核的形式提交（例如独立分支及 PR），提供必要的物理、数学和算法说明及验证依据，等待研究者本人逐行审核并确认后方可合入主分支。不得将 AI 审查或自动化测试视为人工审核，不得擅自合并尚未获人工确认的重要代码。
 
