@@ -1,6 +1,6 @@
 # 当前交接：最小工程骨架
 
-状态：待 Codex 实现与验证；未获人工审核。
+状态：锁文件及 Linux 验证已提交至 PR #1；macOS 导入故障待定位，核心代码待人工审核。
 
 ## 当前任务
 
@@ -24,9 +24,21 @@
 
 ## 实现反馈（Codex 填写）
 
-待执行。记录提交/PR 链接、根因、实际改动、验证命令与结果、设计偏差、人工审核重点。完成后将反馈同步至 main 上本文件（仅文档，不合并核心代码），并在 PR 中保留相关说明。
+- [PR #1](https://github.com/Annouimo/electric-propulsion-lab/pull/1) 的 [提交 `190207d`](https://github.com/Annouimo/electric-propulsion-lab/commit/190207d2233d368e546e29a8efe38755bfe1aefd) 新增 `uv.lock`，更新运行说明及诊断记录。工作区和 PR 分支均无已有锁文件。沿用 setuptools、`src` 布局和原始物理实现。
+- 在 Linux x86_64 上使用 uv 0.13.9，分别在 CPython 3.12.14 和 3.14.7 的全新虚拟环境运行下列命令。两套环境均安装 NumPy 2.5.5 和 pytest 9.2.0，导入解析到 `src/pic1d/__init__.py`，3 项测试通过。
+
+  ```sh
+  uv sync --locked
+  uv run --locked python -c "import pic1d; print(pic1d.__file__)"
+  uv run --locked pytest
+  uv run --locked python experiments/free_drift.py
+  ```
+
+- 示例记录两颗粒子的 11 帧位置。重读 NPZ 并对照 `x(t) = x(0) + vx*t`，两套环境的最大绝对误差均为 `2.22e-16 m`，低于 `1e-12 m` 容差。
+- 原分支在两套 Linux 环境均可导入，生成的 editable `.pth` 指向 `src`。未能在 macOS arm64 执行验收，研究者原环境的根因仍未确认。[PR 运行与审核说明](https://github.com/Annouimo/electric-propulsion-lab/blob/190207d2233d368e546e29a8efe38755bfe1aefd/projects/1d-pic/docs/free-drift.md) 提供已在 Linux 执行过的只读诊断命令，可在保留故障的环境中检查 `.pth`、导入钩子和模块可发现性。
 
 ## 待讨论问题
 
-- 安装故障修复后的逐行人工审核。
+- 在 macOS arm64 的原故障环境采集诊断结果，再以干净环境执行锁定安装验收。若故障仍在，根据证据确定修复。
+- 逐行审核位置推进公式、数组形状与单位、快照记录时机和解析解验证。PR 保持草稿，等待研究者审核。
 - 审核通过后，由研究者与 ChatGPT 讨论给定电磁场中的粒子运动、时间积分及下一轮任务；本轮不提前执行。
