@@ -1,12 +1,12 @@
 # 当前交接：最小工程骨架
 
-状态：锁文件及 Linux 验证已提交至 PR #1；macOS 导入故障待定位，核心代码待人工审核。
+状态：Linux 与 macOS 的锁定环境验收已通过。macOS 使用仓库外的虚拟环境，核心代码待人工审核。
 
 ## 当前任务
 
 修复 PR #1（https://github.com/Annouimo/electric-propulsion-lab/pull/1）的 uv 安装问题，打通最小无场匀速运动示例。沿用现有开发分支 `dev/1d-pic-walking-skeleton`，不要另起重复 PR。
 
-已知现象（研究者本地 macOS arm64、Python 3.14.7）：`uv sync --reinstall-package pic1d` 构建安装成功，`uv pip show pic1d` 显示 editable 安装在项目 .venv，解释器正确，src/pic1d 及 __init__.py 存在，但 `import pic1d` 报 ModuleNotFoundError，pytest 和示例均无法运行。sys.path 未包含 src；是否存在有效 import hook 尚未确认。根因待查，不能仅凭此断定 setuptools 或 Python 版本有问题。
+研究者原先在 macOS arm64 的项目内 `.venv` 遇到 editable 导入失败。诊断和仓库外新环境的验收结果见实现反馈。
 
 ## 设计约束
 
@@ -35,10 +35,9 @@
   ```
 
 - 示例记录两颗粒子的 11 帧位置。重读 NPZ 并对照 `x(t) = x(0) + vx*t`，两套环境的最大绝对误差均为 `2.22e-16 m`，低于 `1e-12 m` 容差。
-- 原分支在两套 Linux 环境均可导入，生成的 editable `.pth` 指向 `src`。未能在 macOS arm64 执行验收，研究者原环境的根因仍未确认。[PR 运行与审核说明](https://github.com/Annouimo/electric-propulsion-lab/blob/190207d2233d368e546e29a8efe38755bfe1aefd/projects/1d-pic/docs/free-drift.md) 提供已在 Linux 执行过的只读诊断命令，可在保留故障的环境中检查 `.pth`、导入钩子和模块可发现性。
+- 研究者在 macOS arm64、CPython 3.14.7 上使用 `UV_PROJECT_ENVIRONMENT` 在仓库外新建虚拟环境。NumPy 2.5.5、pytest 9.2.0。锁定安装和 editable 导入通过，3 项测试通过，示例生成 11 帧并通过解析解检查。原 `.venv` 中的 editable `.pth` 带有 `UF_HIDDEN`，CPython 启动时跳过该文件。清除标志曾恢复导入，之后原环境再次出现导入失败。设置隐藏标志的来源及复发时的文件状态尚未查明。参见 [uv #16977](https://github.com/astral-sh/uv/issues/16977)。
 
 ## 待讨论问题
 
-- 在 macOS arm64 的原故障环境采集诊断结果，再以干净环境执行锁定安装验收。若故障仍在，根据证据确定修复。
 - 逐行审核位置推进公式、数组形状与单位、快照记录时机和解析解验证。PR 保持草稿，等待研究者审核。
 - 审核通过后，由研究者与 ChatGPT 讨论给定电磁场中的粒子运动、时间积分及下一轮任务；本轮不提前执行。
