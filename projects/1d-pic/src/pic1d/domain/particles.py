@@ -21,4 +21,4 @@ class Particles:
         return np.broadcast_to(self._weight, self.x.shape)
 
     def advance(self, dt: float):
-        self.x[:] = drift(self.x, self.v, dt)
+        drift(self.x, self.v, dt)

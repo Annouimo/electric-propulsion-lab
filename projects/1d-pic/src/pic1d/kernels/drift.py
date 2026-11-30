@@ -2,6 +2,9 @@
 import numpy as np
 
 
-def drift(x: np.ndarray, v: np.ndarray, dt: float) -> np.ndarray:
-    """Return new x (N,) from x (N,) and v (N, 3); no mutation."""
-    return x + v[:, 0] * dt
+def drift(x: np.ndarray, v: np.ndarray, dt: float) -> None:
+    """Update writable float x (N,) in place; read v (N, 3) without modifying it.
+
+    x and v must not share memory. Positions, velocities and dt use SI units.
+    """
+    x += v[:, 0] * dt

@@ -9,8 +9,21 @@ from pic1d.kernels.drift import drift
 def test_kernel():
     x = np.array([1., 2.])
     v = np.array([[2., 3., 4.], [-1., 0., 0.]])
-    np.testing.assert_allclose(drift(x, v, .5), [2., 1.5])
-    np.testing.assert_array_equal(x, [1., 2.])
+    x_view = x[:]
+    v_before = v.copy()
+    assert drift(x, v, .5) is None
+    np.testing.assert_allclose(x, [2., 1.5])
+    np.testing.assert_allclose(x_view, [2., 1.5])
+    np.testing.assert_array_equal(v, v_before)
+
+
+def test_advance_preserves_position_array():
+    config = Config((1., 2.), ((2., 3., 4.), (-1., 0., 0.)), 5., .5, 1.)
+    sim, _ = initialize(config)
+    x = sim.particles.x
+    sim.particles.advance(.5)
+    assert sim.particles.x is x
+    np.testing.assert_allclose(x, [2., 1.5])
 
 
 def test_history(tmp_path):
