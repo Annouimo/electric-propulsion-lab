@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 from pic1d.application.config import Config
 from pic1d.application.simulation import initialize
-from pic1d.analysis.result import load_result
+from pic1d.analysis.result import Result, load_result
+from pic1d.domain.particles import Particles
 from pic1d.kernels.drift import drift
 
 
@@ -33,6 +34,9 @@ def test_history(tmp_path):
     path = tmp_path / "run.npz"
     sim.recorder.save(path)
     data = load_result(path)
+    assert isinstance(data, Result)
+    with pytest.raises(KeyError):
+        data["missing"]
     np.testing.assert_allclose(data["time"], np.arange(11) * .1)
     np.testing.assert_allclose(data["x"], np.array(config.x) + data["time"][:, None] * np.array(config.v)[:, 0], atol=1e-12)
     np.testing.assert_array_equal(data["v"], np.broadcast_to(config.v, (11, 2, 3)))
@@ -44,3 +48,28 @@ def test_history(tmp_path):
 def test_invalid_duration():
     with pytest.raises(ValueError):
         Config((0.,), ((1., 0., 0.),), 1., .1, .15).resolve_steps()
+
+@pytest.mark.parametrize(
+    "x, v, weight",
+    [
+        ([[1.]], [[0., 0., 0.]], 1.),
+        ([1.], [[0., 0.]], 1.),
+        ([np.nan], [[0., 0., 0.]], 1.),
+        ([1.], [[0., np.inf, 0.]], 1.),
+        ([1.], [[0., 0., 0.]], 0.),
+        ([1.], [[0., 0., 0.]], np.inf),
+    ],
+)
+def test_invalid_particle_state(x, v, weight):
+    with pytest.raises(ValueError):
+        Particles(x, v, weight)
+
+
+def test_particle_input_ownership():
+    x = np.array([1.])
+    v = np.array([[2., 3., 4.]])
+    particles = Particles(x, v, 1.)
+    x[:] = 0.
+    v[:] = 0.
+    np.testing.assert_array_equal(particles.x, [1.])
+    np.testing.assert_array_equal(particles.v, [[2., 3., 4.]])
