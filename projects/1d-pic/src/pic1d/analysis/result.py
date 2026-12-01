@@ -11,6 +11,7 @@ class Result:
         return self._data[key]
 
 
+# @label load-result
 def load_result(path) -> Result:
     """Load recorded arrays without requiring a live simulation."""
     with np.load(path, allow_pickle=False) as data:

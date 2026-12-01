@@ -5,6 +5,7 @@ from pic1d.kernels.drift import drift
 class Particles:
     """Fixed-size provisional container; no injection or deletion yet."""
 
+    # @label particle-state
     def __init__(self, x, v, weight: float):
         x = np.array(x, dtype=np.float64, copy=True)
         v = np.array(v, dtype=np.float64, copy=True)
@@ -25,5 +26,6 @@ class Particles:
     def weights(self):
         return np.broadcast_to(self._weight, self.x.shape)
 
+    # @label particle-advance
     def advance(self, dt: float):
         drift(self.x, self.v, dt)

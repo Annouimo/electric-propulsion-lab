@@ -1,8 +1,26 @@
 # 最小运行骨架：无场匀速运动（待人工审核）
 
-本例不是 PIC 仿真。无场、无边界、无注入，粒子数量固定。位置为一维、速度三维，SI 单位。推进公式 x_new = x + vx * dt，是恒定速度时的解析更新；速度保持不变。权重只随快照记录，不参与推进。
+本例不是 PIC 仿真。无场、无边界、无注入，粒子数量固定。位置为一维，速度有三个分量，采用 SI 单位。设 $x_i$ 为第 $i$ 个粒子的位置，$v_{i,x}$ 为轴向速度。匀速运动的解析更新为
 
-`drift(x, v, dt)` 原地更新可写浮点位置数组 `x`，不修改独立存储的 `v`，不返回新数组。`Particles.advance` 直接调用内核，保留位置数组对象；乘法仍产生临时位移数组。记录器复制快照，避免后续原地更新改变历史。粒子容器初始化先转换为独立数组并校验，再写入对象属性。
+$$
+x_i(t + \Delta t) = x_i(t) + v_{i,x}\Delta t .
+$$
+
+[推进内核](../src/pic1d/kernels/drift.py#position-update) 只取速度数组的第 0 列，原地更新可写的浮点位置数组。位置和速度数组须独立存储，速度不变。乘法会产生临时位移数组。
+
+## 粒子状态与时间步
+
+[粒子容器初始化](../src/pic1d/domain/particles.py#particle-state) 先转换并复制位置和速度，再校验形状、有限性和权重，最后写入对象。当前粒子共享一个正权重。权重随快照记录，不参与推进。
+
+[粒子推进](../src/pic1d/domain/particles.py#particle-advance) 调用同一个 [推进内核](../src/pic1d/kernels/drift.py#position-update)，因此保留位置数组对象。
+
+[时间步数](../src/pic1d/application/config.py#step-count) 由总时长与步长的比值确定，要求在浮点容差内对应整数步。
+
+[仿真单步](../src/pic1d/application/simulation.py#simulation-step) 先推进粒子，再递增步号，随后记录这一时刻的状态。
+
+记录器 [复制快照](../src/pic1d/recording/recorder.py#snapshot-copy)，避免后续原地更新改写历史。
+
+[解析解测试](../tests/test_free_drift.py#analytic-check) 核对推进后的轴向位置，检查已有位置视图能看到更新，并验证速度数组保持原值。
 
 ## 运行
 
@@ -15,7 +33,7 @@ uv run --locked pytest
 uv run --locked python experiments/free_drift.py
 ```
 
-结果写到 runs/free_drift.npz，标记 model=free_drift_demo。记录包含初始和最终状态、每步时间、位置、速度、权重。分析读取不依赖仿真器。`load_result(path)` 返回 `Result`，以 `result["x"]` 等名称访问数组；当前仍一次性读入 NPZ 的全部数组并关闭文件，不提前实现惰性加载或其他存储后端。
+结果写到 runs/free_drift.npz，标记 model=free_drift_demo。记录包含初始和最终状态、每步时间、位置、速度、权重。分析读取不依赖仿真器。[读取结果](../src/pic1d/analysis/result.py#load-result) 返回 `Result`，以 `result["x"]` 等名称访问数组；当前仍一次性读入 NPZ 的全部数组并关闭文件，不提前实现惰性加载或其他存储后端。
 
 ## 人工审核顺序
 

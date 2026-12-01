@@ -7,6 +7,7 @@ from pic1d.domain.particles import Particles
 from pic1d.kernels.drift import drift
 
 
+# @label analytic-check
 def test_kernel():
     x = np.array([1., 2.])
     v = np.array([[2., 3., 4.], [-1., 0., 0.]])

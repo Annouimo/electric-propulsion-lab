@@ -10,6 +10,7 @@ class Recorder:
         self.velocities = []
         self.weights = []
 
+    # @label snapshot-copy
     def record(self, time, x, v, weights):
         self.times.append(time)
         self.positions.append(x.copy())

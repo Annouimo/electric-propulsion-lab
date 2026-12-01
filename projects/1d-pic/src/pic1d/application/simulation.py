@@ -21,6 +21,7 @@ class Simulation:
         p = self.particles
         self.recorder.record(self.time, p.x, p.v, p.weights)
 
+    # @label simulation-step
     def step(self):
         self.particles.advance(self.dt)
         self.step_index += 1

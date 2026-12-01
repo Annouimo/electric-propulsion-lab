@@ -10,6 +10,7 @@ class Config:
     dt: float
     duration: float
 
+    # @label step-count
     def resolve_steps(self) -> int:
         if not math.isfinite(self.dt) or self.dt <= 0:
             raise ValueError("dt must be positive and finite")

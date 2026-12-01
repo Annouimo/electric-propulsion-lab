@@ -7,4 +7,5 @@ def drift(x: np.ndarray, v: np.ndarray, dt: float) -> None:
 
     x and v must not share memory. Positions, velocities and dt use SI units.
     """
+    # @label position-update
     x += v[:, 0] * dt
