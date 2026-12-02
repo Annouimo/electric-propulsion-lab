@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build a committed knowledge snapshot; never deploy or execute simulation code."""
+"""Check or build a committed knowledge snapshot; never deploy or execute simulation code."""
+import argparse
 import hashlib
 import json
 import os
@@ -60,7 +61,7 @@ def download(url, path):
         shutil.copyfileobj(response, out)
 
 
-def install_tool(version, temp):
+def install_tool(version, expected_sha256, temp):
     if platform.system() != "Linux" or platform.machine() not in ("x86_64", "AMD64"):
         raise RuntimeError("Release builder currently requires Linux x86_64")
     source = f"{REPO}/releases/download/v{version}"
@@ -77,7 +78,7 @@ def install_tool(version, temp):
     download(f"{source}/{ASSET}", binary)
     with binary.open("rb") as f:
         actual = hashlib.file_digest(f, "sha256").hexdigest()
-    if actual != matches[0].lower():
+    if actual != matches[0].lower() or actual != expected_sha256:
         raise RuntimeError("Claristruct checksum mismatch")
     binary.chmod(0o755)
     reported = subprocess.check_output([binary, "--version"], text=True).strip()
@@ -87,8 +88,15 @@ def install_tool(version, temp):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-only", action="store_true", help="Check the exact checkout, return its status, and do not build")
+    parser.add_argument("--gate-base", metavar="SHA", help="Additionally compare against an explicitly trusted full commit SHA")
+    options = parser.parse_args()
     config = tomllib.loads((ROOT / "preview.toml").read_text(encoding="utf-8"))
     version = config["tool"]["version"]
+    expected_sha256 = config["tool"]["sha256"]
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+        raise ValueError("Pin the binary SHA-256 in preview.toml")
     build = config["build"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
         raise ValueError("Use a fixed release version, without v or latest")
@@ -98,7 +106,7 @@ def main():
     if not workspace.is_relative_to(ROOT) or not (workspace / "claristruct.toml").is_file():
         raise ValueError("Invalid workspace")
     target = git("rev-parse", "HEAD")
-    ci_target = os.environ.get("WORKERS_CI_COMMIT_SHA")
+    ci_target = os.environ.get("WORKERS_CI_COMMIT_SHA") or os.environ.get("GITHUB_SHA")
     if ci_target and ci_target != target:
         raise RuntimeError(f"Build checkout {target} differs from requested {ci_target}")
     if git("diff", "--quiet", "HEAD", "--", "preview.toml", "scripts/build-preview.py", check=False) is None:
@@ -108,12 +116,15 @@ def main():
     # No old output is deployed on failure. Build in a fresh temporary location.
     with tempfile.TemporaryDirectory(prefix="pic-preview-") as directory:
         temp = Path(directory)
-        binary = install_tool(version, temp)
+        binary = install_tool(version, expected_sha256, temp)
         args = ("--project", str(workspace), "--base", base, "--target", target)
-        status = run(str(binary), "check", *args, check=False)
+        gate = ("--gate-base", options.gate_base) if options.gate_base else ()
+        status = run(str(binary), "check", *args, *gate, check=False)
         if status not in (0, 1, 2):
             raise RuntimeError(f"Unexpected check exit status {status}")
         print(f"Knowledge check exit: {status} (0=pass, 1=errors, 2=unknown)", flush=True)
+        if options.check_only or status != 0:
+            return status
         extra = []
         if build["interactive"]:
             # This opt-in executes trusted external MDX build code on the build host.
@@ -142,7 +153,8 @@ def main():
             shutil.rmtree(dist)
         shutil.move(str(output), str(dist))
     print("Static preview ready: dist/", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

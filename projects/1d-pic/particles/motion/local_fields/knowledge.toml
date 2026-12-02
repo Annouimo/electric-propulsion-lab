@@ -1,0 +1,8 @@
+title = "局部场输入"
+scope = "推进接口的场值、荷质比及数组表示；目标设计。"
+interface = "E、B 均为只读逻辑形状 (N, 3)，允许非连续视图；电子荷质比为标量。"
+imports = ["external:numpy"]
+next = "../free_drift"
+
+[[design]]
+description = "均匀场通过 np.broadcast_to 共享三分量；非均匀一维静电场初期构造 (Ex, 0, 0) 数组，不误认为广播能无分配填零。宏粒子权重不改变荷质比。场值由耦合层提供。尚未实施。"
