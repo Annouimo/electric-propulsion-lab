@@ -1,7 +1,8 @@
 title = "现有配置对象"
-scope = "暂定 Config 实现，待人工审核。"
-interface = "无场骨架输入 x、v、weight、dt、duration。"
+scope = "暂定 Config 实现；待人工审核。类声明覆盖暂缓：完整类引用估算 734px，超过 690px；保留真实方法关联，不新增豁免。"
+interface = "冻结 dataclass 输入 x、v、weight、dt、duration；resolve_steps 返回整数步数。"
+questions = ["现有带装饰器的类声明及字段需要完整关联；整类引用超一屏，待确定合理的源码引用或局部高度例外。"]
 
 [[design]]
-description = "冻结 dataclass；校验时间参数并确定整数步数。"
-implementation = ["../config.py#symbol:Config"]
+description = "dt 有限且大于零，duration 有限且非负；时长与步长之比须有限并在绝对容差 1e-9 内为整数。"
+implementation = ["../config.py#symbol:Config.resolve_steps"]
