@@ -1,8 +1,8 @@
 from pathlib import Path
 import numpy as np
-from pic1d.application.config import Config
-from pic1d.application.simulation import initialize
-from pic1d.analysis.result import load_result
+from simulation.configuration.config import Config
+from simulation.loop.simulation import initialize
+from diagnostics.result.result import load_result
 
 
 if __name__ == "__main__":

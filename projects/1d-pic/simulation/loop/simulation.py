@@ -1,6 +1,6 @@
-from pic1d.application.config import Config
-from pic1d.domain.particles import Particles
-from pic1d.recording.recorder import Recorder
+from simulation.configuration.config import Config
+from particles.state.particles import Particles
+from diagnostics.recording.recorder import Recorder
 
 
 class Simulation:

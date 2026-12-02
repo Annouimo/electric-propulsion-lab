@@ -29,15 +29,16 @@
 
 ## 进度
 
-已完成宏观认识与初步架构设计，进入迭代实现阶段。首先建设 uv 分层工程与最小运行骨架，随后研究单粒子推进及泊松求解。设计方向和待验证事项见 [设计备忘](DESIGN.md)。原始任务书及具体工况参数暂不提交到公开仓库，待确认资料公开权限后再补充。
+已完成宏观认识与初步架构设计，进入迭代实现阶段。首先建设 uv 工程与最小运行骨架，随后研究单粒子推进及泊松求解。设计方向和待验证事项见 [设计备忘](DESIGN.md)。原始任务书及具体工况参数暂不提交到公开仓库，待确认资料公开权限后再补充。
 
-## 用 Claristruct 阅读
+## 运行无场匀速运动实验
 
-[无场匀速运动讲义](docs/free-drift.md) 按物理模型、推进和记录的顺序链接到源码。在仓库根目录运行以下命令，再打开终端打印的地址。
+在本项目目录 `projects/1d-pic` 执行：
 
 ```sh
-claristruct check --target HEAD --no-record
-claristruct serve --target HEAD --read-only
+uv sync --locked
+uv run --locked python -m pytest
+uv run --locked python -m experiments.free_drift.run
 ```
 
-讲义中的源码链接依赖同名 `@label` 注释。调整实现或标签时，一并检查讲义里的对应关系。
+[无场匀速运动讲义](docs/free-drift.md) 按物理模型、推进和记录的顺序链接到源码。原 Claristruct 配置及源码中的 `@label` 注释保留为后续知识迁移依据。

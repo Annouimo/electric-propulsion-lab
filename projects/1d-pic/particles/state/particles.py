@@ -1,5 +1,5 @@
 import numpy as np
-from pic1d.kernels.drift import drift
+from particles.motion.free_drift.drift import drift
 
 
 class Particles:

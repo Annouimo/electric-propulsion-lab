@@ -56,6 +56,8 @@
 
 ### 工程组织与实施路线
 
+前三条记录迁移前的工程布局及职责划分。当前 Python 运行根目录为 `projects/1d-pic`，源码与实验测试的暂定路径见 [技术迁移交接](../../HANDOFF-1D-PIC-MIGRATION.md)。
+
 - 项目独立使用 uv、pyproject.toml 和 uv.lock；核心代码采用 src/pic1d/ 包布局。
 - application/ 组织配置、初始化与时间循环；domain/ 管理物理对象与操作；kernels/ 实现独立数值算法。依赖 application → domain → kernels，允许上层直接调用必要内核，禁止反向依赖。
 - recording/ 负责诊断记录与持久化，analysis/ 负责独立结果查询与分析；两者不依赖活跃仿真器。实验脚本、测试、理论记录与生成数据分离，分别按需建立 experiments/、tests/、docs/、notebooks/、runs/。

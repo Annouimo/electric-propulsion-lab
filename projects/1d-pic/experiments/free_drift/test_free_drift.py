@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
-from pic1d.application.config import Config
-from pic1d.application.simulation import initialize
-from pic1d.analysis.result import Result, load_result
-from pic1d.domain.particles import Particles
-from pic1d.kernels.drift import drift
+from simulation.configuration.config import Config
+from simulation.loop.simulation import initialize
+from diagnostics.result.result import Result, load_result
+from particles.state.particles import Particles
+from particles.motion.free_drift.drift import drift
 
 
 # @label analytic-check
