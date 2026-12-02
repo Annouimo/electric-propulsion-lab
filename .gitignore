@@ -1,17 +1,11 @@
-# Local files
 .DS_Store
 Thumbs.db
 .env
 .env.*
 !.env.example
-
-# Generated data and temporary files
-**/outputs/
-**/checkpoints/
-**/__pycache__/
+.venv/
+__pycache__/
+.pytest_cache/
+outputs/
+checkpoints/
 *.tmp
-
-# Static preview and Cloudflare build state
-/dist/
-/node_modules/
-/.cloudflare/
