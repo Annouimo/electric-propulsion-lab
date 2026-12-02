@@ -29,7 +29,19 @@
 
 ## 知识与文档保护
 
-当前 DESIGN.md、docs/free-drift.md、学习及架构原则、既有历史验证记录保留为迁移依据。允许修复因路径迁移造成的链接和运行命令失效；不替换、删减或重写实质性知识。区分历史记录与本次验证，不把以前的验证当成此次通过。旧版 Claristruct 配置及阅读入口必要时随路径修复，暂不全面切换新协议。不要自行生成大量 knowledge.toml、完整正文、最终导入关系或完整性排除清单。新的 Schema、对象边界和交互组件协议由并行设计决定；已有 Claristruct 新规范参考 https://github.com/Annouimo/Claristruct/blob/design/knowledge-workspace/KNOWLEDGE-WORKSPACE.md ，以双方后续确认的版本为准。
+当前 DESIGN.md、docs/free-drift.md、学习及架构原则、既有历史验证记录保留为迁移依据。允许修复因路径迁移造成的链接和运行命令失效；不替换、删减或重写实质性知识。区分历史记录与本次验证，不把以前的验证当成此次通过。不再以旧版 Claristruct 接入可用为验收目标，不投入额外工作维护旧协议；原有配置及标签暂保留为迁移依据，普通文档链接和运行命令仍需修正，后续确认新知识模型时再替换。不要自行生成大量 knowledge.toml、完整正文、最终导入关系或完整性排除清单。
+
+## 与 Claristruct 正式工程协议对齐（2026-12-02）
+
+最新设计基线为 Claristruct 的 a26c47bca1803d91173d29194496c44741d63b47：[权威协议](https://github.com/Annouimo/Claristruct/blob/a26c47bca1803d91173d29194496c44741d63b47/KNOWLEDGE-WORKSPACE.md)，[正式工程交接](https://github.com/Annouimo/Claristruct/blob/a26c47bca1803d91173d29194496c44741d63b47/HANDOFF-KNOWLEDGE-WORKSPACE.md)。两条施工线仍独立，本任务不实现 Claristruct，也不等待其交付。后续知识迁移遵守以下约定：
+
+- claristruct.toml 位于 projects/1d-pic/；knowledge.toml 标识对象；普通 Markdown 正文优先使用 content.md，独立可选交互实验采用 interactive 类型，首版引用本地 .mdx 入口。此次技术迁移不新增交互组件或构建环境。
+- 新 code 引用采用整文件、#symbol: 或 #label:；旧链接片段不作为新协议兼容入口。原有源码标签及语义可保留，知识迁移时转换引用。按同层 next 连接、先父后子阅读；对象级 imports 声明实际直接依赖。最终 Schema、对象边界和阅读顺序由并行知识设计确认。
+- 所有受管理文件须可从显式知识引用到达或明确排除；有效源码须有显式 code 覆盖。测试、启动、辅助代码不能仅因用途自动豁免。技术迁移阶段记录未覆盖项及实际依赖即可，不用伪造知识或 ignore 来通过尚未完成的检查。
+- 新协议 check 与 build/serve 解耦：可建立可信模型时允许展示不完整知识及诊断。不能将构建成功视为检查通过。旧历史无需重写或补齐新协议；新旧快照分别解析，旧快照可查原始变更。
+- 不建设 GitHub Pages 或 Cloudflare 部署集成；正式工具只输出静态产物。研究者个人预览选择 Cloudflare Demo Worker，发布真实工程内容须另行授权。
+
+本次技术验收仍以原生 Python 行为等价、测试与解析解实验为准。待知识框架和新工具可用，再单独验证新协议、源码覆盖、依赖一致性及阅读体验。
 
 ## 验收与交付
 
