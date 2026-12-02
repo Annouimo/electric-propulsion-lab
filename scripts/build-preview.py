@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build a committed knowledge snapshot; never deploy or execute simulation code."""
+"""Check or build a committed knowledge snapshot; never deploy or execute simulation code."""
+import argparse
 import hashlib
 import json
 import os
@@ -87,6 +88,9 @@ def install_tool(version, temp):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-only", action="store_true", help="Check the exact checkout, return its status, and do not build")
+    options = parser.parse_args()
     config = tomllib.loads((ROOT / "preview.toml").read_text(encoding="utf-8"))
     version = config["tool"]["version"]
     build = config["build"]
@@ -98,7 +102,7 @@ def main():
     if not workspace.is_relative_to(ROOT) or not (workspace / "claristruct.toml").is_file():
         raise ValueError("Invalid workspace")
     target = git("rev-parse", "HEAD")
-    ci_target = os.environ.get("WORKERS_CI_COMMIT_SHA")
+    ci_target = os.environ.get("WORKERS_CI_COMMIT_SHA") or os.environ.get("GITHUB_SHA")
     if ci_target and ci_target != target:
         raise RuntimeError(f"Build checkout {target} differs from requested {ci_target}")
     if git("diff", "--quiet", "HEAD", "--", "preview.toml", "scripts/build-preview.py", check=False) is None:
@@ -114,6 +118,8 @@ def main():
         if status not in (0, 1, 2):
             raise RuntimeError(f"Unexpected check exit status {status}")
         print(f"Knowledge check exit: {status} (0=pass, 1=errors, 2=unknown)", flush=True)
+        if options.check_only:
+            return status
         extra = []
         if build["interactive"]:
             # This opt-in executes trusted external MDX build code on the build host.
@@ -142,7 +148,8 @@ def main():
             shutil.rmtree(dist)
         shutil.move(str(output), str(dist))
     print("Static preview ready: dist/", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
