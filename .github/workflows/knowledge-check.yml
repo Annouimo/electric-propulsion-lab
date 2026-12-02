@@ -22,3 +22,5 @@ jobs:
           persist-credentials: false
       - name: Check exact candidate snapshot
         run: python3 scripts/build-preview.py --check-only
+      - name: Build checked static preview
+        run: python3 scripts/build-preview.py
