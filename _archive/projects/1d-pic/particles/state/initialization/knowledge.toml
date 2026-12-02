@@ -1,6 +1,0 @@
-title = "现有状态初始化"
-scope = "暂定固定长度容器的初始化实现，尚待人工逐行审核。"
-interface = "当前构造器复制 float64 位置、速度输入，校验形状、有限性和正权重。"
-[[design]]
-description = "现有实现先转换并复制输入再检查；尚未实现 ID 与动态粒子池。"
-implementation = ["../particles.py#symbol:Particles.__init__"]

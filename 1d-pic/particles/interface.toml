@@ -1,0 +1,29 @@
+title = "粒子集合"
+
+description = "一维空间、三维速度的宏粒子集合，负责状态表示与管理，不负责物理演化。"
+
+definition = "particles.py#symbol:Particles"
+
+construction = """
+from particles.particles import Particles
+p = Particles.from_uniform_weight(x, v, weight)
+
+x、v 接受可转换为 NumPy 实数数值数组的输入，分别为 (N,) 和 (N, 3)。
+weight 是有限正实数标量，构造出的所有宏粒子具有相同权重。
+输入须为整数或实浮点数值类型，不接受复数、布尔值或字符串数组。
+构造时将状态转换为 float64，检查形状、有限性及权重合法性。
+构造后状态数据与输入独立。允许 N = 0，但 v 仍须具有 (0, 3) 形状。
+仅 from_uniform_weight 是当前正式构造接口。
+"""
+
+x = "NumPy float64[N]，位置，单位 m；可原地修改。"
+v = "NumPy float64[N, 3]，速度，单位 m/s；可原地修改。"
+weights = "NumPy float64[N]，每个宏粒子代表的真实粒子数，无量纲；有限且为正，只读。"
+
+contract = """
+len(p) 返回粒子数 N。同一下标对应同一个宏粒子。
+x 和 v 支持 NumPy 原地操作，包括 p.x += ... 和 p.v *= ...。
+调用者应保持数组的类型、形状、粒子对应关系及数值合法性，不重新绑定状态数组或改变其结构。
+当前粒子数量固定，尚不支持增删。未来若发生结构性变化，须重新获取状态数组。
+粒子状态的时间语义及物理适用性由外部仿真模型决定。
+"""
