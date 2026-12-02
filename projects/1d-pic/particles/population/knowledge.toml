@@ -1,0 +1,13 @@
+title = "集合管理"
+scope = "粒子集合的结构一致性、存储及批量增删；以下为待实现的目标设计。"
+interface = "允许空集合；不保证跨时间步的排列顺序或下标稳定性。容器负责结构一致性，不决定物理注入、流出或推进策略。"
+next = "../motion"
+
+[[design]]
+description = "采用紧凑粒子池，有效粒子占前 size 项；位置、速度、ID 底层数组分别为 float64 (capacity,)、float64 (capacity, 3)、uint64 (capacity,)。容量由数组长度确定；不足时默认扩至 max(所需容量, 2 × 原容量)，不自动缩容，性能待验证。"
+
+[[design]]
+description = "仅暴露有效数组短期视图：x、v 可写，weights、ids 和 size 只读，capacity 为内部细节。增删、重排、扩容后重新获取视图；只读不是安全隔离。"
+
+[[design]]
+description = "构造与增删强制校验形状、属性数量、输入有限性、正有限权重及身份一致性。空集合仍保持合法形状；运行中数值异常由仿真层检查。"

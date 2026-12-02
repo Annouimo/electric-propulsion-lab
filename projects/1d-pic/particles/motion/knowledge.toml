@@ -1,0 +1,10 @@
+title = "粒子运动"
+scope = "给定局部电磁场下的粒子推进及其数值验证。"
+interface = "根据运动方程更新粒子状态，区分读取量和原地修改量。"
+imports = ["external:numpy"]
+questions = ["确定粒子状态与推进算法的职责及最终推进接口。", "在自由漂移基础上研究给定电磁场中的粒子推进。"]
+
+[[design]]
+description = "无场匀速运动中，x(t+dt) = x(t) + vx·dt；SI 单位，位置数组原地更新，速度不变。位置与速度不共享内存。当前内核只验证自由漂移，不代表完整 PIC 推进。"
+implementation = ["free_drift/drift.py#symbol:drift"]
+verification = ["/experiments/free_drift/test_free_drift.py#symbol:test_kernel"]

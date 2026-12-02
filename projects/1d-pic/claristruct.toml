@@ -1,5 +1,10 @@
 title = "一维静电 PIC 仿真"
 
+[external.numpy]
+title = "NumPy"
+scope = "数组、广播与向量化数值计算；版本由原生依赖配置管理。"
+source = "https://numpy.org/doc/"
+
 [[fields]]
 name = "title"
 type = "title"
