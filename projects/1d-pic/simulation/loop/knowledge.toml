@@ -1,0 +1,6 @@
+title = "初始化与时间循环"
+scope = "现有无场仿真组织与后续耦合流程。"
+interface = "单步、多步推进；显式组织沉积、求场、采样、推进、边界与注入的时序。"
+imports = ["../configuration","/particles/state","/diagnostics/recording"]
+questions = ["主循环具体时间顺序、采样时刻及诊断时机随蛙跳与开放系统研究确定；场求解后可记录同时间层密度及电势。"]
+next = "../boundary"

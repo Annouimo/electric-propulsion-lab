@@ -1,0 +1,8 @@
+title = "现有初始化"
+scope = "无场仿真对象构造及初次记录；尚待人工审核。"
+interface = "先解析步数，再建立粒子与记录器，仿真从整数步 0 开始。"
+next = "../step"
+
+[[design]]
+description = "initialize 返回仿真器和步数；构造时记录初始状态。"
+implementation = ["../simulation.py#symbol:initialize","../simulation.py#symbol:Simulation.__init__"]

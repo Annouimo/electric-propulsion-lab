@@ -1,8 +1,5 @@
-title = "自由漂移内核验证"
-scope = "已经关联的内核测试；其余实验和测试暂缓迁移。"
-interface = "检验解析位置、视图更新和速度不变。"
-imports = ["/simulation", "/diagnostics", "/particles/state", "/particles/motion/free_drift", "external:numpy", "external:pytest"]
-
-[[design]]
-description = "test_kernel 另检验返回 None；尚待人工审核。"
-verification = ["test_free_drift.py#symbol:test_kernel"]
+title = "自由漂移实验"
+scope = "最小运行骨架，非 PIC；无场、无边界、无注入、固定粒子数。"
+interface = "解析解 x(t)=x(0)+vx·t；初始和每步记录同步位置、速度及权重。"
+imports = ["/simulation/configuration","/simulation/loop","/diagnostics/result","/particles/state","/particles/motion/free_drift","external:numpy","external:pytest"]
+questions = ["人工逐行审核推进、容器、配置、时间循环、记录、结果及验证。"]

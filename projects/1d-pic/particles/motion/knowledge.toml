@@ -1,8 +1,7 @@
 title = "粒子运动"
-scope = "给定局部电磁场下的粒子推进及其数值验证。"
-interface = "接收粒子集合、已求得的局部 E、B、荷质比及 dt，按运动方程原地更新；不负责求场或插值。"
+scope = "给定局部电磁场下的粒子推进。"
+interface = "接收粒子集合、局部 E、B、荷质比及 dt，按运动方程原地更新；不负责求场或插值。"
 imports = ["external:numpy"]
-questions = ["确定推进算法的时间层约定。", "研究给定电磁场中的粒子推进。"]
 
 [[design]]
-description = "目标：容器只管理状态及集合；仿真层决定推进时机和算法；运动模块以普通函数组织推进，数学内核直接操作数组，不提前建设推进器类或注册机制。初期 advance(particles, dt) 调用 drift，有场时接口演进为 advance(particles, E, B, q_over_m, dt)。尚未实施。"
+description = "目标：容器只管理状态及集合；仿真层决定推进时机和算法。运动模块以普通函数组织推进，数学内核直接操作数组。初期 advance(particles, dt) 调用 drift，有场时演进为 advance(particles, E, B, q_over_m, dt)。不提前建设推进器类或注册机制。尚未实施。"

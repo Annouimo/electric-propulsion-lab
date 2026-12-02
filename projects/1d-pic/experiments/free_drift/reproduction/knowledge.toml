@@ -1,0 +1,10 @@
+title = "复现实验"
+scope = "当前原生 Python 工程的操作方式与验证边界。"
+interface = "Python ≥3.12，uv 锁定依赖；从 projects/1d-pic 根目录运行。"
+questions = ["实际 macOS 环境兼容性及当前版本复验；不得将旧环境记录当作新版本实测。"]
+
+[[design]]
+description = "uv sync --locked；uv run --locked python -m pytest；uv run --locked python -m experiments.free_drift.run。"
+
+[[design]]
+description = "旧 editable src/pic1d 安装探针及早期 Linux 3 项测试只属历史版本，见 Git 历史；当前布局由原生项目根直接导入。迁移基线 Codex 报告 11 项通过，尚未完成研究者人工审核。"

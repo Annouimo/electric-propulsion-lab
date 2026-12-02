@@ -1,0 +1,8 @@
+title = "粒子输入验证"
+scope = "参数化测试形状、有限值及权重。"
+interface = "非法位置/速度形状、非有限状态、零或无穷权重必须拒绝。"
+next = "../ownership"
+
+[[design]]
+description = "pytest 参数化覆盖六种非法输入。"
+verification = ["../test_free_drift.py#symbol:test_invalid_particle_state"]

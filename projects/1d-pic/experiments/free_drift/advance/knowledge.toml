@@ -1,0 +1,8 @@
+title = "容器推进验证"
+scope = "验证原地推进对象身份。"
+interface = "advance 后位置数组对象不变且数值符合解析更新。"
+next = "../history"
+
+[[design]]
+description = "现有 test_advance_preserves_position_array。"
+verification = ["../test_free_drift.py#symbol:test_advance_preserves_position_array"]

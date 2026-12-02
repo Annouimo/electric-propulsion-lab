@@ -1,0 +1,8 @@
+title = "历史记录验证"
+scope = "无场历史记录和 Result 接口测试。"
+interface = "核对 11 帧时间、解析位置、不变速度、权重、只读权重与模型标记。"
+next = "../invalid_duration"
+
+[[design]]
+description = "保存后独立读取；缺失键抛 KeyError。"
+verification = ["../test_free_drift.py#symbol:test_history"]
