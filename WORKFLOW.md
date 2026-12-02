@@ -21,7 +21,7 @@
 
 check、build 分开记录：结构或覆盖错误以及分析未知应在预览及构建日志中可见；可建立可信模型时仍允许阅读不完整工作区，不能把构建成功当作检查通过。无法构建时保留上次有效预览，并显示失败和实际版本，不冒充更新成功。
 
-预览使用研究项目专用 Cloudflare Worker，通过 Workers Builds 原生 GitHub 集成自动构建并部署，不再依赖集中 Demo Worker、额外上传服务或 GitHub Actions 部署。长期以 main 为生产分支、当前研究分支为开发预览；在 main 尚未迁移新协议期间，不要求生产站可用，不为部署而提前合并。具体 Worker 名称、域名、预览访问控制及连接由研究者在 Cloudflare 配置；工具仍只负责静态构建。预览范围必须经审查，不上传原始任务书、未授权内容、私人记录、凭据或非必要历史。ignore 不是保密机制。任何公开发布须先确认内容范围和访问控制；不得影响其他项目 Worker。普通 Markdown 预览不执行工程算法或未经授权的 MDX 构建。
+预览使用研究项目专用 Cloudflare Worker，通过 Workers Builds 原生 GitHub 集成自动构建并部署，不再依赖集中 Demo Worker、额外上传服务或 GitHub Actions 部署。当前专用研究 Worker 直接监听 dev/1d-pic-knowledge-migration 作为 Cloudflare 生产分支，暂不依赖 Worker Previews；部署环境不代表研究成果正式发布或人工审核完成。未来正式成果站与研究站的分离另行决定，不为部署而提前合并 main。具体 Worker 名称、域名、预览访问控制及连接由研究者在 Cloudflare 配置；工具仍只负责静态构建。预览范围必须经审查，不上传原始任务书、未授权内容、私人记录、凭据或非必要历史。ignore 不是保密机制。任何公开发布须先确认内容范围和访问控制；不得影响其他项目 Worker。普通 Markdown 预览不执行工程算法或未经授权的 MDX 构建。
 
 ## 当前状态
 

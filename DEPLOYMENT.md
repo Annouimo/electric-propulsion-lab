@@ -14,14 +14,14 @@ target 始终是实际 checkout 的 HEAD；Cloudflare 提供 WORKERS_CI_COMMIT_S
 
 ## Cloudflare 控制台
 
-新建 Worker，名称 electric-propulsion-lab，连接 Annouimo/electric-propulsion-lab。先把 dev/1d-pic-knowledge-migration 设为临时生产分支（因为 main 尚无新协议和部署文件），审核后再将生产分支改回 main，并启用开发分支预览。也可以直接建空 Worker，再设置 Git 连接和分支；不要为了首次构建提前合并 main。
+新建 Worker，名称 electric-propulsion-lab，连接 Annouimo/electric-propulsion-lab。当前使用 dev/1d-pic-knowledge-migration 作为专用研究 Worker 的生产构建分支，直接发布研究预览站，暂不依赖 Worker Previews 功能。这里的生产仅指 Cloudflare 部署环境，不代表 Git main 或人工审核通过。未来如需要正式成果站，另行确定独立 Worker 或分支预览方案；不要为了部署提前合并 main。
 
 - Root directory：仓库根（留空或 .）。
 - Build command：npm install --no-audit --no-fund && python3 scripts/build-preview.py
 - Deploy command：npx cf deploy ./dist
 - Preview command：npx cf previews deploy ./dist
 - Node.js：24（设置 NODE_VERSION=24）；Python：3.12（PYTHON_VERSION=3.12）。
-- 启用 Preview Builds，限制实际需要的分支（若控制台支持）；旧未迁移分支不能构建新站。
+- 当前不依赖 Preview Builds，可关闭；只要求研究分支的原生生产构建正常触发。旧未迁移分支不能构建新站。
 - 使用 cf/config 和预构建的 dist 目录，无 Worker 运行时代码。package.json 固定 cf CLI 版本；首次实际安装后可提交生成的锁文件以进一步固定间接依赖。
 - 确认预览及生产域名访问控制，审查静态导出的源码和历史，之后再允许部署真实站点。域名在控制台管理，不在仓库写死。
 
