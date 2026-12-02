@@ -1,0 +1,8 @@
+title = "粒子所有权验证"
+scope = "现有粒子输入复制测试。"
+interface = "构造后修改原输入数组不改变粒子状态。"
+next = "../runner"
+
+[[design]]
+description = "核对位置和速度独立所有权。"
+verification = ["../test_free_drift.py#symbol:test_particle_input_ownership"]

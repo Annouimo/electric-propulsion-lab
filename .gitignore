@@ -10,3 +10,8 @@ Thumbs.db
 **/checkpoints/
 **/__pycache__/
 *.tmp
+
+# Static preview and Cloudflare build state
+/dist/
+/node_modules/
+/.cloudflare/

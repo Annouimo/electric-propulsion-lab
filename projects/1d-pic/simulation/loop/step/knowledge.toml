@@ -1,0 +1,8 @@
+title = "现有步进"
+scope = "无场时间计算和单步、多步运行；待人工审核。"
+interface = "先推进粒子，再增加步号，最后记录；负步数拒绝。"
+next = "../record"
+
+[[design]]
+description = "time = step_index × dt；循环显式调用 step。"
+implementation = ["../simulation.py#symbol:Simulation.time","../simulation.py#symbol:Simulation.step","../simulation.py#symbol:Simulation.run"]

@@ -1,0 +1,9 @@
+title = "无场自由漂移"
+scope = "无场匀速运动内核及暂定推进调用，待人工审核。"
+interface = "SI 单位，x(t+dt) = x(t) + vx·dt；原地更新位置，速度不变，x 与 v 不共享内存。"
+imports = ["external:numpy"]
+next = "../time_integration"
+
+[[design]]
+description = "乘法产生临时位移数组；现有自由漂移仅验证无场运动；现有 Particles.advance 委托此内核，尚未移出容器。"
+implementation = ["drift.py#symbol:drift", "/particles/state/particles.py#symbol:Particles.advance"]

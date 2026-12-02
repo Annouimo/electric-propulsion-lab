@@ -1,0 +1,8 @@
+{
+  "name": "electric-propulsion-lab",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "cf": "1.0.0-rc.1"
+  }
+}

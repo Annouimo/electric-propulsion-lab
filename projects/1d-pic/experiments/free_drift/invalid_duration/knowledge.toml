@@ -1,0 +1,8 @@
+title = "时间参数验证"
+scope = "校验时间步数输入。"
+interface = "非整数倍时长必须拒绝。"
+next = "../invalid_particle"
+
+[[design]]
+description = "现有测试检查 dt=.1、duration=.15 抛 ValueError。"
+verification = ["../test_free_drift.py#symbol:test_invalid_duration"]

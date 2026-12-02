@@ -1,0 +1,7 @@
+title = "现有 NPZ 保存"
+scope = "无场演示的临时持久化；待人工审核。"
+interface = "保存 time、x、v、weights，标注 free_drift_demo 和 SI。"
+
+[[design]]
+description = "np.savez 一次写入内存中累计数据；固定长度骨架，不代表最终存储。"
+implementation = ["../recorder.py#symbol:Recorder.save"]

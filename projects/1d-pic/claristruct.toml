@@ -1,0 +1,69 @@
+title = "一维静电 PIC 仿真"
+
+[external.numpy]
+title = "NumPy"
+scope = "数组、广播与向量化数值计算；版本由原生依赖配置管理。"
+source = "https://numpy.org/doc/"
+
+[external.pytest]
+title = "pytest"
+scope = "原生 Python 自动化测试；版本由原生依赖配置管理。"
+source = "https://docs.pytest.org/"
+
+[[fields]]
+name = "title"
+type = "title"
+required = true
+
+[[fields]]
+name = "scope"
+type = "text"
+required = true
+display = false
+
+[[fields]]
+name = "interface"
+type = "interface"
+required = true
+
+[[fields]]
+name = "imports"
+type = "import"
+multiple = true
+
+[[fields]]
+name = "content"
+type = "document"
+
+[[fields]]
+name = "demo"
+type = "interactive"
+label = "交互实验"
+multiple = true
+
+[[fields]]
+name = "design"
+type = "record"
+label = "具体设计"
+multiple = true
+fields = [
+  { name = "description", type = "text", required = true },
+  { name = "implementation", type = "code", multiple = true },
+  { name = "verification", type = "code", multiple = true },
+]
+
+[[fields]]
+name = "resources"
+type = "resource"
+label = "相关资源"
+multiple = true
+
+[[fields]]
+name = "questions"
+type = "text"
+label = "待研究问题"
+multiple = true
+
+[[fields]]
+name = "next"
+type = "next"

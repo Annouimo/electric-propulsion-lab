@@ -1,0 +1,10 @@
+# Static preview inputs; target always equals the checked-out commit.
+[tool]
+version = "0.2.0-alpha.6"
+sha256 = "13dfdeabb011efecf400fedb8c91c12c4fbcc413424299b7c2283e77ddfc62af"
+
+[build]
+workspace = "projects/1d-pic"
+base = "previous"
+# Only enable after reviewing the MDX source and authorizing build execution.
+interactive = false

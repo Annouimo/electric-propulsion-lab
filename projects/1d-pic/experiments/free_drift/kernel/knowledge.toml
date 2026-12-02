@@ -1,0 +1,8 @@
+title = "推进验证"
+scope = "已有关联的解析内核测试与容器推进测试；待人工审核。"
+interface = "核对位置解析解、已有视图同步与速度不变。"
+next = "../advance"
+
+[[design]]
+description = "test_kernel 另检验返回 None。"
+verification = ["../test_free_drift.py#symbol:test_kernel"]
