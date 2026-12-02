@@ -2,28 +2,15 @@ title = "粒子集合内部设计"
 
 interface = "interface.toml"
 
-representation = """
-位置与速度分别存放在独立的 NumPy 数组中，便于向量化计算。
-逻辑上每个宏粒子有自己的权重；当前统一权重只保存一个标量，通过 np.broadcast_to 提供只读权重数组。
-"""
+representation = "逻辑上权重属于各个宏粒子；当前共享标量以避免重复存储，通过数组接口保留未来独立权重的可能性。位置与速度分开存储以便向量化计算。"
 
-construction = """
-显式的 from_uniform_weight 表达统一权重这一构造条件，而不将其写入粒子集合的概念定义。
-内部 __init__ 负责初始化，避免创建缺少状态的对象；不是承诺长期稳定的对外构造接口。
-np.asarray 先统一输入形式，检查形状及数值类别，再复制并转换为 float64，检查转换后数值的有限性。
-"""
+construction = "from_uniform_weight 表达初始条件而非抽象本身的限制；内部 __init__ 避免未初始化对象，具体构造机制不作为长期对外契约。"
 
-access = """
-直接开放 x、v，而不采用 property 与可写 view 的组合。
-后者无法防止破坏粒子对应关系或写入非法数值，且无 setter 的 property 会妨碍增强赋值。
-结构和数值约定由调用者遵守，不把状态管理变成数值运算的包装层。
-权重 property 用于隐藏共享存储，而非安全隔离。
-"""
+access = "直接开放 x、v，避免无 setter 的 property 妨碍增强赋值。可写视图也无法保证粒子对应关系及数值合法性，有限的防御性保护不值得增加正常使用成本。"
 
 implementation = "particles.py"
-
 verification = "test_particles.py"
 
-status = "已实现初版；契约测试已通过本地环境，尚待研究者逐行审核。"
+status = "初版契约测试已通过本地环境，尚待研究者逐行审核。"
 
-deferred = "独立权重、粒子身份、动态增删与存储容量管理均待实际研究需求出现后设计。"
+deferred = "待实际需求出现后再研究粒子增删、身份、独立权重及存储管理；不提前设计多实现共存或选择机制。"
