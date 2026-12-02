@@ -1,0 +1,4 @@
+title = "实验与研究"
+scope = "仿真数据获取、验证、分析及物理研究。"
+interface = "通过可复现的实验、诊断和数值验证，获得并检验系统演化与稳态性质。"
+questions = ["讨论记录器、结果对象和实验的最终归属；现有 diagnostics 与 experiments 目录暂不移动。"]

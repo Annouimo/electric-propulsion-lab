@@ -1,7 +1,9 @@
 # AI 协作约定
 
-在本仓库开展学习、研究和开发前，阅读 [LEARNING.md](LEARNING.md)、[ROADMAP.md](ROADMAP.md) 与 [ARCHITECTURE.md](ARCHITECTURE.md)。
+在本仓库开展学习、研究和开发前，阅读 [LEARNING.md](LEARNING.md)、[ROADMAP.md](ROADMAP.md)、[ARCHITECTURE.md](ARCHITECTURE.md) 与 [WORKFLOW.md](WORKFLOW.md)。
 
 重要代码的新增或修改必须以待人工审核的形式提交（例如独立分支及 PR），提供必要的物理、数学和算法说明及验证依据，等待研究者本人逐行审核并确认后方可合入主分支。不得将 AI 审查或自动化测试视为人工审核，不得擅自合并尚未获人工确认的重要代码。
 
 采用小步迭代，优先服务当前研究任务，避免过早抽象和无关的工程化建设。
+
+1D PIC 当前使用结构化知识工作区。已确认的知识直接维护在对应知识对象，不再追加长期设计备忘。旧 DESIGN.md 和旧讲义暂为迁移依据；已迁移知识以新对象为当前来源。代码实施依据已确认的具体设计，遇到核心语义冲突先反馈。每次修改前核对分支与最新提交，不覆盖并行工作。
