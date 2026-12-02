@@ -3,3 +3,7 @@ scope = "粒子的物理意义、状态表示、集合管理与运动。"
 interface = "维护粒子位置、三维速度与权重的逻辑表示，并研究给定局部电磁场下的粒子运动。"
 next = "../fields"
 questions = ["确定粒子状态与推进算法的职责及接口，迁移现有自由漂移实现。"]
+
+[[design]]
+description = "对外提供形状为 (N,) 的只读逐粒子权重 weights。初期所有电子宏粒子共享一个正的有限标量权重，通过广播提供逐粒子访问而不复制权重数组；保留未来独立权重的能力，暂不实现变权重存储或注入。"
+implementation = ["state/particles.py#symbol:Particles.weights"]
