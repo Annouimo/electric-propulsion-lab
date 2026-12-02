@@ -1,6 +1,5 @@
 title = "一维静电 PIC 仿真"
-scope = "整体研究目标、模型假设与研究边界。"
-interface = "采用一维空间、三维速度的静电 PIC 模型，研究持续注入电子在自洽电场和给定磁场中的演化，重点获得稳态电势与电子数密度分布。"
+scope = "整体研究目标、模型假设与系统各组成部分的关系。"
+interface = "采用一维空间、三维速度（1D3V）的静电 PIC 模型，研究持续注入的电子在自洽电场与给定磁场中的演化，获得稳态电势和电子数密度分布。"
 content = "content.md"
-resources = ["README.md", "DESIGN.md", "docs/free-drift.md", "pyproject.toml", "uv.lock", ".gitignore"]
-questions = ["逐项迁移原有设计和讲义，确定全局模型约束与原始工况；目前旧文档仅作为迁移依据。", "完善各作用域的内部对象、接口、实现及验证关联；尚未覆盖的代码不得被视为已审核。"]
+questions = ["明确原始工况与整体模型的适用边界。"]
