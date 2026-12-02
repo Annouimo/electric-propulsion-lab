@@ -20,7 +20,23 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check exact candidate snapshot
-        run: python3 scripts/build-preview.py --check-only
+      - name: Check exact candidate against base policy
+        env:
+          TRUSTED_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^1)" = "$TRUSTED_BASE"
+          # One-time bootstrap: researcher accepts the initial policy in PR #3.
+          # Once the old base advances this exception cannot apply in normal use.
+          if [ "$PR_NUMBER" = 3 ] && [ "$TRUSTED_BASE" = bd0d3b8196c306d174bca1d6a8a6e7318e2420b9 ]; then
+            echo "Initial policy bootstrap; explicit researcher acceptance required"
+            python3 scripts/build-preview.py --check-only
+          else
+            # Additional repository-level policy, beyond Claristruct's own rules.
+            git diff --exit-code "$TRUSTED_BASE" "$GITHUB_SHA" -- .github scripts preview.toml
+            python3 scripts/build-preview.py --check-only --gate-base "$TRUSTED_BASE"
+          fi
       - name: Build checked static preview
         run: python3 scripts/build-preview.py
