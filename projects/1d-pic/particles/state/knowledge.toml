@@ -5,7 +5,7 @@ imports = ["external:numpy", "../motion/free_drift"]
 next = "../population"
 
 [[design]]
-description = "初期共享正且有限的标量权重，通过只读广播访问，不复制权重；保留未来独立权重的能力。"
+description = "初期共享正且有限的标量权重，通过只读广播访问，不复制权重；保留未来独立权重和总权重统计接口的能力。"
 implementation = ["particles.py#symbol:Particles.weights"]
 
 [[design]]

@@ -1,0 +1,8 @@
+title = "现有内存记录"
+scope = "无场演示的独立快照累积；待人工审核。"
+interface = "保存时间和位置、速度、权重的独立副本。"
+next = "../npz"
+
+[[design]]
+description = "构造四个列表，record 复制粒子数组以免历史被覆盖。"
+implementation = ["../recorder.py#symbol:Recorder.__init__","../recorder.py#symbol:Recorder.record"]

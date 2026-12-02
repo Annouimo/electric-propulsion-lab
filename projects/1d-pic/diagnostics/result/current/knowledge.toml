@@ -1,0 +1,7 @@
+title = "现有结果读取"
+scope = "临时 Result 接口；待人工审核。"
+interface = "以 result[名称] 获取数组，不依赖活跃仿真器。"
+
+[[design]]
+description = "load_result 禁止 pickle，读取全部 NPZ 数组到字典后关闭文件；Result 封装命名访问，暂不实现惰性加载。"
+implementation = ["../result.py#symbol:Result.__init__","../result.py#symbol:Result.__getitem__","../result.py#symbol:load_result"]

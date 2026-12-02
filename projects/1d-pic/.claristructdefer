@@ -1,9 +1,1 @@
-DESIGN.md
-README.md
-docs/free-drift.md
-diagnostics/recording/recorder.py
-diagnostics/result/result.py
-experiments/free_drift/run.py
-experiments/free_drift/test_free_drift.py
 simulation/configuration/config.py
-simulation/loop/simulation.py

@@ -1,0 +1,8 @@
+title = "实验脚本"
+scope = "无场示例运行入口。"
+interface = "运行两粒子十步并验证解析位置。"
+next = "../reproduction"
+
+[[design]]
+description = "现有脚本写 runs/free_drift.npz。"
+implementation = ["../run.py"]

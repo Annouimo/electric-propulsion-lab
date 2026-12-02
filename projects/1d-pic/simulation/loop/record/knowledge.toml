@@ -1,0 +1,7 @@
+title = "现有记录调用"
+scope = "仿真层组织记录，不负责数据持久化。"
+interface = "将当前时刻及 x、v、weights 传给记录器。"
+
+[[design]]
+description = "当前无场速度恒定，记录初始与每次推进后状态；并非一般交错时间层的同步算法。"
+implementation = ["../simulation.py#symbol:Simulation.record"]
