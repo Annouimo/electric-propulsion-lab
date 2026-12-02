@@ -11,5 +11,5 @@ description = "初期所有电子宏粒子共享正且有限的标量权重，�
 description = "每个宏粒子具有仿真运行内唯一、创建时单调递增的 uint64 ID，存续期间不变，删除后不复用。ID 仅用于身份追踪，不参与物理计算；暂不建立 ID 索引或轨迹记录系统。"
 
 [[design]]
-description = "现有固定长度容器：复制 float64 输入，校验形状、有限性与正权重；共享权重已实现，ID 和粒子池尚未实现。advance 暂委托自由漂移内核，最终推进接口待确定。"
+description = "现有固定长度容器：复制 float64 输入，校验形状、有限性与正权重；共享权重已实现，ID 和粒子池尚未实现。现有 advance 暂委托自由漂移内核；目标将推进职责移至运动模块。现有导入仍按实际代码声明。"
 implementation = ["particles.py#symbol:Particles"]
