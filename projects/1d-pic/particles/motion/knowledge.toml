@@ -1,16 +1,8 @@
 title = "粒子运动"
 scope = "给定局部电磁场下的粒子推进及其数值验证。"
-interface = "接收粒子集合、已求得的逐粒子局部电场 E、磁场 B、荷质比 q_over_m 和时间步长 dt，按运动方程更新粒子状态；不负责求场或插值。"
+interface = "接收粒子集合、已求得的局部 E、B、荷质比及 dt，按运动方程原地更新；不负责求场或插值。"
 imports = ["external:numpy"]
-questions = ["确定推进算法的时间层约定。", "在自由漂移基础上研究给定电磁场中的粒子推进。"]
+questions = ["确定推进算法的时间层约定。", "研究给定电磁场中的粒子推进。"]
 
 [[design]]
-description = "目标职责：粒子容器仅管理状态及集合一致性；仿真层组织推进时机和算法选择；运动模块以普通函数组织推进，数学内核直接操作数组。将现有 Particles.advance 移出容器，初期由运动模块的 advance(particles, dt) 调用 drift；有场推进的候选签名为 advance(particles, E, B, q_over_m, dt)，局部场值由耦合层取得；不依赖场的存储、网格和求解方式。不提前建设推进器类或注册机制。尚未实施。"
-
-[[design]]
-description = "局部 E、B 统一采用只读逻辑形状 (N, 3)，与速度一致；均匀场用 np.broadcast_to 共享底层三分量，允许非连续视图。非均匀一维静电场初期构造三维数组 (Ex, 0, 0)，不误认为广播填零无分配。电子荷质比为标量，与宏粒子权重无关。尚未实施。"
-
-[[design]]
-description = "无场匀速运动中，x(t+dt) = x(t) + vx·dt；SI 单位，位置数组原地更新，速度不变。位置与速度不共享内存。当前内核只验证自由漂移，不代表完整 PIC 推进。"
-implementation = ["free_drift/drift.py#symbol:drift"]
-verification = ["/experiments/free_drift/test_free_drift.py#symbol:test_kernel"]
+description = "目标：容器只管理状态及集合；仿真层决定推进时机和算法；运动模块以普通函数组织推进，数学内核直接操作数组，不提前建设推进器类或注册机制。初期 advance(particles, dt) 调用 drift，有场时接口演进为 advance(particles, E, B, q_over_m, dt)。尚未实施。"

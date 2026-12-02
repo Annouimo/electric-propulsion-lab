@@ -1,0 +1,5 @@
+title = "诊断与结果（待迁移）"
+scope = "现有诊断目录的临时归属，非最终架构决策。"
+interface = "现有记录器复制并保存历史状态，结果读取器提供命名数组访问；最终接口尚待研究。"
+imports = ["external:numpy"]
+next = "../experiments"

@@ -1,0 +1,8 @@
+title = "自由漂移内核验证"
+scope = "已经关联的内核测试；其余实验和测试暂缓迁移。"
+interface = "用解析位置、已有位置视图及未改变的速度检验原地漂移。"
+imports = ["/simulation", "/diagnostics", "/particles/state", "/particles/motion/free_drift", "external:numpy", "external:pytest"]
+
+[[design]]
+description = "现有 test_kernel 检验内核返回 None、位置更新、视图同步、速度不变。测试关联不代表人工审核通过。"
+verification = ["test_free_drift.py#symbol:test_kernel"]

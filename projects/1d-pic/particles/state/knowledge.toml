@@ -1,15 +1,12 @@
 title = "状态表示"
-scope = "宏粒子逻辑属性、权重与身份。"
-interface = "N 个粒子的 x、v、weights、ids 分别对应形状 (N,)、(N, 3)、(N,)、(N,)；同一下标表示同一粒子。"
-imports = ["external:numpy", "../motion"]
+scope = "宏粒子逻辑属性、权重与身份；目标接口包含尚未实现的 ID。"
+interface = "x、v、weights、ids 分别为 (N,)、(N, 3)、(N,)、(N,)；同一下标对应同一粒子。"
+imports = ["external:numpy", "../motion/free_drift"]
 next = "../population"
 
 [[design]]
-description = "初期所有电子宏粒子共享正且有限的标量权重，以只读广播提供逐粒子访问，不复制权重数组；保留未来独立权重的能力，暂不实现。"
+description = "初期共享正且有限的标量权重，通过只读广播访问，不复制权重；保留未来独立权重的能力。"
+implementation = ["particles.py#symbol:Particles.weights"]
 
 [[design]]
-description = "每个宏粒子具有仿真运行内唯一、创建时单调递增的 uint64 ID，存续期间不变，删除后不复用。ID 仅用于身份追踪，不参与物理计算；暂不建立 ID 索引或轨迹记录系统。"
-
-[[design]]
-description = "现有固定长度容器：复制 float64 输入，校验形状、有限性与正权重；共享权重已实现，ID 和粒子池尚未实现。现有 advance 暂委托自由漂移内核；目标将推进职责移至运动模块。现有导入仍按实际代码声明。"
-implementation = ["particles.py#symbol:Particles"]
+description = "仿真运行内唯一、创建时单调递增的 uint64 ID，存续期间不变，删除后不复用；仅用于身份追踪。暂不实现 ID 索引或轨迹记录系统。"
