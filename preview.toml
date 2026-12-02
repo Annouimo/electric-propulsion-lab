@@ -1,6 +1,6 @@
 # Static preview inputs; target always equals the checked-out commit.
 [tool]
-version = "0.2.0-alpha.3"
+version = "0.2.0-alpha.4"
 
 [build]
 workspace = "projects/1d-pic"
