@@ -15,4 +15,4 @@
 
 - [AI 协作约定](AGENTS.md)
 - [阶段性研究反思](docs/research-guide.md)
-- [研究记录](docs/agent/)
+- [研究记录](docs/agents/)

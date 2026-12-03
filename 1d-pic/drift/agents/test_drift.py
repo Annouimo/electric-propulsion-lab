@@ -1,7 +1,7 @@
 import numpy as np
 
 from drift.drift import drift
-from particles.agent.particles import Particles
+from particles.agents.particles import Particles
 
 
 def test_analytic_solution_and_in_place_update():

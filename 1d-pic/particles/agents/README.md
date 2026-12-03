@@ -5,7 +5,7 @@
 ## 接口
 
 ```python
-from particles.agent.particles import Particles
+from particles.agents.particles import Particles
 
 p = Particles(x, v, weight)
 p.x               # float64[N], m, writable
@@ -31,5 +31,5 @@ len(p)
 提供相应测试，在 `1d-pic/` 下运行：
 
 ```sh
-uv run python -m pytest particles/agent
+uv run python -m pytest particles/agents
 ```

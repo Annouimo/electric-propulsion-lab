@@ -5,5 +5,5 @@
 在 `1d-pic/` 下运行：
 
 ```sh
-uv run python -m pytest drift/agent
+uv run python -m pytest drift/agents
 ```
