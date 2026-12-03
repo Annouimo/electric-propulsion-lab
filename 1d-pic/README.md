@@ -6,6 +6,12 @@
 
 当前研究：[粒子集合](particles/agents/)、[无场自由漂移](drift/drift.py)及其[验证](drift/agents/)。
 
+[自由膨胀实验](experiments/free_expansion/run.py)：在本目录运行（当前仅推进粒子，尚未记录结果）：
+
+```sh
+uv run python -m experiments.free_expansion.run
+```
+
 在本目录运行全部现行测试：
 
 ```sh
