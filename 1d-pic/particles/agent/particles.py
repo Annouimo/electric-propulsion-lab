@@ -30,5 +30,29 @@ class Particles:
         return len(self.x)
 
     @property
+    def vx(self):
+        return self.v[:, 0]
+
+    @vx.setter
+    def vx(self, value):
+        self.v[:, 0] = value
+
+    @property
+    def vy(self):
+        return self.v[:, 1]
+
+    @vy.setter
+    def vy(self, value):
+        self.v[:, 1] = value
+
+    @property
+    def vz(self):
+        return self.v[:, 2]
+
+    @vz.setter
+    def vz(self, value):
+        self.v[:, 2] = value
+
+    @property
     def weights(self):
         return np.broadcast_to(self._weight, (len(self),))

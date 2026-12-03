@@ -85,3 +85,40 @@ def test_invalid_shape_or_value(x, v, weight):
 def test_invalid_numeric_type(x, v, weight):
     with pytest.raises(TypeError):
         Particles(x, v, weight)
+
+
+@pytest.mark.parametrize("name, column", [("vx", 0), ("vy", 1), ("vz", 2)])
+def test_velocity_component(name, column):
+    p = Particles([1, 2], [[2, 3, 4], [-1, 0, 5]], 5)
+    v = p.v
+    component = getattr(p, name)
+    assert component.shape == (2,)
+    assert component.dtype == np.float64
+    assert np.shares_memory(component, v)
+    np.testing.assert_array_equal(component, v[:, column])
+    expected = v.copy()
+    component[0] = 10
+    expected[0, column] = 10
+    np.testing.assert_array_equal(v, expected)
+    setattr(p, name, [-3, 7])
+    expected[:, column] = [-3, 7]
+    assert p.v is v
+    np.testing.assert_array_equal(v, expected)
+    np.testing.assert_array_equal(component, [-3, 7])
+
+
+def test_velocity_component_augmented_assignment():
+    p = Particles([1, 2], [[2, 3, 4], [-1, 0, 5]], 5)
+    v = p.v
+    p.vx += 1
+    p.vy *= 2
+    p.vz -= 3
+    assert p.v is v
+    np.testing.assert_array_equal(v, [[3, 6, 1], [0, 0, 2]])
+
+
+def test_empty_velocity_components():
+    p = Particles([], np.empty((0, 3)), 5)
+    assert p.vx.shape == p.vy.shape == p.vz.shape == (0,)
+    p.vx += 1
+    assert p.v.shape == (0, 3)
