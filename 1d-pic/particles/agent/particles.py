@@ -26,10 +26,6 @@ class Particles:
         self.v = v
         self._weight = weight
 
-    @classmethod
-    def from_uniform_weight(cls, x, v, weight):
-        return cls(x, v, weight)
-
     def __len__(self):
         return len(self.x)
 
