@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from tools.physics.particles import ParticleDistribution, ParticleSet
-from tools.physics.methods.drift.drift import drift
+from tools.physics.methods import drift
 from .agents import runner
 from .agents.record import Record
 

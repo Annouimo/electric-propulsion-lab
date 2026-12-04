@@ -1,6 +1,6 @@
 import numpy as np
 
-from tools.physics.methods.drift.drift import drift
+from tools.physics.methods import drift
 from tools.physics.particles import ParticleSet
 
 

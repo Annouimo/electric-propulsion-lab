@@ -20,20 +20,14 @@
 
 共享物理知识位于 `tools/physics/`：
 
-- [particles](tools/physics/particles/)：粒子群的表示、统计、采样与集合管理。
-- [fields](tools/physics/fields/)：物理场的表示及求值。
-- [grid](tools/physics/grid/)：离散空间几何及几何定位。
-- [methods](tools/physics/methods/)：作用于物理对象的计算方法，包括推进、沉积、求场和边界处理。
+- [particles](tools/physics/particles/README.md)：粒子群的表示、统计、采样与集合管理。
+- [fields](tools/physics/fields/representation.md)：物理场的表示及求值。
+- [grid](tools/physics/grid/geometry.md)：离散空间几何及几何定位。
+- [methods](tools/physics/methods/README.md)：作用于物理对象的计算方法，包括推进、沉积、求场和边界处理。
 
 实验提出需求，工具凝练可复用能力，并随研究演进；长期实验随工具接口更新而重构，保持原有研究逻辑。矩阵表达知识归属，不要求机械映射为目录或提前建立模块。
 
-各实验独立定义 `Experiment`（`experiment.py`）、`State` 和 `Record`，共享设计思想而非基类。Experiment 直接表达研究者控制的条件、核心行为与操作入口；State 表达一次计算的可变状态；Record 表达一次运行的观测数据，含解释数据所需的固定信息和演化观测。每次 run() 独立初始化状态及记录，不隐式续算；观测不改变物理状态，采样量与时机由实验决定，注意时间层一致性及历史数据所有权。分析以实际记录为依据，不无意覆盖原始观测。
-
-对接、执行组织、记录内部实现、文件存取和绘图等按需委托给局部 `agents/`，委托代码可读取实验条件并调用核心方法，物理与数值决策仍需确认。优先复用有独立语义的领域对象和通用计算、数据能力，不另建 Condition 包装、统一 Evolve 或 Experiment 基类，不强求各实验方法签名一致。
-
-实验定义与使用在同一实验知识空间中分别表达：`experiment.py` 定义可开展的实验，`run.py` 指定具体工况、选择研究所需的方法并使用结果。有独立研究价值的参数扫描或比较可另存普通脚本；跨实验研究按实际需求组织。运行脚本的知识归属与运行产物的存储位置分别考虑。
-
-实验条件、流程和分析方法是研究源文件；仿真数据是运行产物，统计结果和图表是分析产物。产物按生成成本、可复现性及研究价值决定保留方式，人工形成的研究结论作为研究成果维护。
+具体研究的组织、运行与使用参见 [experiments](experiments/README.md)。数据观测与数值状态的关系参见 [tools/data](tools/data/observation.md)。
 
 ## 当前研究：一维静电 PIC
 
@@ -41,18 +35,7 @@
 
 粒子状态决定空间电荷，空间电荷决定自洽电场，场影响粒子运动；开放边界允许注入与流出。这里仅说明物理耦合，不规定数值执行顺序。具体工况、模型假设及适用边界尚待确认；任务书及工况参数须确认公开权限后再补充。
 
-四个长期实验并行研究，共同推动物理知识与工具接口演进：
-
-- [自由膨胀](experiments/free_expansion/README.md)：已实现基本演化和内存记录，待分析与绘图。
-- [给定电磁场中的粒子运动](experiments/prescribed_field/research.md)：待研究与实现。
-- [等离子体振荡](experiments/plasma_oscillation/research.md)：待研究与实现。
-- [持续电子注入](experiments/continuous_injection/research.md)：目标工况，待研究与实现。
-
-在仓库根目录运行当前自由膨胀实验（生成内存记录）：
-
-```sh
-uv run python -m experiments.free_expansion.run
-```
+四个长期实验及各自进展见[实验入口](experiments/README.md)。
 
 在仓库根目录运行全部现行测试：
 
