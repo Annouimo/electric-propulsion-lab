@@ -4,7 +4,7 @@
 
 - [自由膨胀](free_expansion/README.md)：已实现基本演化和内存记录，待分析与绘图。
 - [给定电磁场中的粒子运动](prescribed_field/research.md)：待研究与实现。
-- [等离子体振荡](plasma_oscillation/research.md)：待研究与实现。
+- [等离子体振荡](plasma_oscillation/README.md)：首次周期静电 PIC 闭环已实现并试算，待研究者审核。
 - [持续电子注入](continuous_injection/research.md)：目标工况，待研究与实现。
 
 ## 实验的定义与使用
