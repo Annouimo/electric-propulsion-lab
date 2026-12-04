@@ -1,7 +1,7 @@
 import numpy as np
 
 from tools.physics.particles.agents.particles import ParticleDistribution, ParticleSet
-from tools.physics.drift.drift import drift
+from tools.physics.methods.drift.drift import drift
 
 rng = np.random.default_rng(42)
 

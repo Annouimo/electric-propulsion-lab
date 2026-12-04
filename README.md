@@ -15,8 +15,15 @@
 
 | | 实验：具体研究 | 工具：共享能力 |
 | --- | --- | --- |
-| 物理 | 实验条件与流程：初始条件、模型参数、数值参数、初始化与演化过程 | 物理对象与状态、操作：粒子、网格、场、采样、推进、求场等 |
+| 物理 | 实验条件与流程：初始条件、模型参数、数值参数、初始化与演化过程 | 粒子、场、网格及物理计算方法 |
 | 数据 | 观测与分析方法：记录内容、采样时机、理论比较、图表设计 | 数据处理：记录、存储与读取、统计、绘图等 |
+
+共享物理知识位于 `tools/physics/`：
+
+- [particles](tools/physics/particles/)：粒子群的表示、统计、采样与集合管理。
+- [fields](tools/physics/fields/)：物理场的表示及求值。
+- [grid](tools/physics/grid/)：离散空间几何及几何定位。
+- [methods](tools/physics/methods/)：作用于物理对象的计算方法，包括推进、沉积、求场和边界处理。
 
 实验提出需求，工具凝练可复用能力，并随研究演进；长期实验随工具接口更新而重构，保持原有研究逻辑。矩阵表达知识归属，不要求机械映射为目录或提前建立模块。
 
@@ -28,9 +35,14 @@
 
 粒子状态决定空间电荷，空间电荷决定自洽电场，场影响粒子运动；开放边界允许注入与流出。这里仅说明物理耦合，不规定数值执行顺序。具体工况、模型假设及适用边界尚待确认；任务书及工况参数须确认公开权限后再补充。
 
-[粒子表示与采样](tools/physics/particles/agents/)、[无场自由漂移](tools/physics/drift/drift.py)及其[验证](tools/physics/drift/agents/)。
+四个长期实验并行研究，共同推动物理知识与工具接口演进：
 
-[自由膨胀实验](experiments/free_expansion/run.py)：在仓库根目录运行（当前仅推进粒子，尚未记录结果）：
+- [自由膨胀](experiments/free_expansion/research.md)：已实现基本演化，待记录与分析。
+- [给定电磁场中的粒子运动](experiments/prescribed_field/research.md)：待研究与实现。
+- [等离子体振荡](experiments/plasma_oscillation/research.md)：待研究与实现。
+- [持续电子注入](experiments/continuous_injection/research.md)：目标工况，待研究与实现。
+
+在仓库根目录运行现有自由膨胀实验（当前仅推进粒子）：
 
 ```sh
 uv run python -m experiments.free_expansion.run

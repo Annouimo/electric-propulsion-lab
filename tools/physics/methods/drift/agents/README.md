@@ -5,5 +5,5 @@
 在仓库根目录运行：
 
 ```sh
-uv run python -m pytest tools/physics/drift/agents
+uv run python -m pytest tools/physics/methods/drift/agents
 ```
