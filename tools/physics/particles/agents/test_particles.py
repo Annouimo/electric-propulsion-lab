@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from particles.agents.particles import Particles
+from tools.physics.particles.agents.particles import Particles
 
 
 def test_construction():

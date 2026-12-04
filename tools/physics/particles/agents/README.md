@@ -5,7 +5,7 @@
 ## 接口
 
 ```python
-from particles.agents.particles import Particles
+from tools.physics.particles.agents.particles import Particles
 
 p = Particles(x, v, weight)
 p.x               # float64[N], m, writable
@@ -28,8 +28,8 @@ len(p)
 
 ## 验证
 
-提供相应测试，在 `1d-pic/` 下运行：
+提供相应测试，在仓库根目录运行：
 
 ```sh
-uv run python -m pytest particles/agents
+uv run python -m pytest tools/physics/particles/agents
 ```

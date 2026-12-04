@@ -1,4 +1,4 @@
-from particles.agents.particles import Particles
+from tools.physics.particles.agents.particles import Particles
 
 
 def drift(p: Particles, dt: float) -> None:

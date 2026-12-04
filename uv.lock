@@ -103,7 +103,7 @@ wheels = [
 ]
 
 [[package]]
-name = "pic1d"
+name = "electric-propulsion-lab"
 version = "0.0.1"
 source = { virtual = "." }
 dependencies = [
