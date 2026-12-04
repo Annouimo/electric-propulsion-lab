@@ -1,14 +1,16 @@
-from dataclasses import asdict
-
 import numpy as np
 
 
 class Record:
     def __init__(self, experiment):
-        self.parameters = asdict(experiment)
+        self._experiment = experiment
         self._time = []
         self._x = []
         self._v = []
+
+    @property
+    def experiment(self):
+        return self._experiment
 
     def add(self, time, x, v):
         self._time.append(float(time))
@@ -22,11 +24,11 @@ class Record:
     @property
     def x(self):
         return np.asarray(self._x, dtype=np.float64).reshape(
-            len(self._time), self.parameters["count"]
+            len(self._time), self.experiment.count
         )
 
     @property
     def v(self):
         return np.asarray(self._v, dtype=np.float64).reshape(
-            len(self._time), self.parameters["count"], 3
+            len(self._time), self.experiment.count, 3
         )

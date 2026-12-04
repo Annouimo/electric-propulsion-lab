@@ -3,7 +3,7 @@ import operator
 
 import numpy as np
 
-from tools.physics.particles.agents.particles import ParticleSet
+from tools.physics.particles import ParticleSet
 from .record import Record
 
 

@@ -1,5 +1,5 @@
-from experiments.free_expansion.experiment import Experiment
-from tools.physics.particles.agents.particles import ParticleDistribution
+from experiments.free_expansion import Experiment
+from tools.physics.particles import ParticleDistribution
 
 
 if __name__ == "__main__":

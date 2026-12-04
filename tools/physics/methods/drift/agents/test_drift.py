@@ -1,7 +1,7 @@
 import numpy as np
 
 from tools.physics.methods.drift.drift import drift
-from tools.physics.particles.agents.particles import ParticleSet
+from tools.physics.particles import ParticleSet
 
 
 def test_analytic_solution_and_in_place_update():

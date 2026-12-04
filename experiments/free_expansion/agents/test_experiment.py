@@ -1,10 +1,10 @@
-from dataclasses import replace
+from dataclasses import FrozenInstanceError, replace
 
 import numpy as np
 import pytest
 
-from experiments.free_expansion.experiment import Experiment
-from tools.physics.particles.agents.particles import ParticleDistribution
+from experiments.free_expansion import Experiment
+from tools.physics.particles import ParticleDistribution
 
 
 def make_experiment(**kwargs):
@@ -26,10 +26,10 @@ def test_run_matches_initial_sampling_and_analytic_drift():
     np.testing.assert_allclose(r.x, x[None, :] + time[:, None] * v[None, :, 0],
                                rtol=1e-13, atol=1e-15)
     np.testing.assert_array_equal(r.v, np.broadcast_to(v, r.v.shape))
-    assert r.parameters["weight"] == 2
-    assert r.parameters["dt"] == e.dt
-    assert r.parameters["seed"] == 42
-    assert r.parameters["distribution"]["x_std"] == 1e-3
+    assert r.experiment.weight == 2
+    assert r.experiment.dt == e.dt
+    assert r.experiment.seed == 42
+    assert r.experiment.distribution.x_std == 1e-3
 
 
 def test_independent_runs_and_record_ownership():
@@ -39,9 +39,13 @@ def test_independent_runs_and_record_ownership():
     second = e.run()
     np.testing.assert_array_equal(second.x, x)
     second.x[:] = 0
-    second.parameters["weight"] = 9
+    with pytest.raises(FrozenInstanceError):
+        second.experiment.weight = 9
+    with pytest.raises(AttributeError):
+        second.experiment = replace(e, weight=9)
+    assert first.experiment is second.experiment is e
     np.testing.assert_array_equal(first.x, x)
-    assert first.parameters["weight"] == 2
+    assert first.experiment.weight == 2
     assert e.weight == 2
 
 

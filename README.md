@@ -43,7 +43,7 @@
 
 四个长期实验并行研究，共同推动物理知识与工具接口演进：
 
-- [自由膨胀](experiments/free_expansion/research.md)：已实现基本演化和内存记录，待分析与绘图。
+- [自由膨胀](experiments/free_expansion/README.md)：已实现基本演化和内存记录，待分析与绘图。
 - [给定电磁场中的粒子运动](experiments/prescribed_field/research.md)：待研究与实现。
 - [等离子体振荡](experiments/plasma_oscillation/research.md)：待研究与实现。
 - [持续电子注入](experiments/continuous_injection/research.md)：目标工况，待研究与实现。
