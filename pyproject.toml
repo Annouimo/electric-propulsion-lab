@@ -13,4 +13,4 @@ package = false
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
 testpaths = ["projects"]
-norecursedirs = ["_archive", ".venv", ".git", "__pycache__"]
+norecursedirs = ["archive", ".venv", ".git", "__pycache__"]
