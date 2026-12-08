@@ -20,7 +20,7 @@
 
 ## 当前研究
 
-从一维静电 PIC 开始，逐步理解和验证粒子与自洽电场的计算过程。第一个专题为[最小 PIC 等离子体振荡](projects/minimal-pic/README.md)，已完成最小试算与阶段性复述。随后完成[时间推进与能量误差](projects/pic-energy/README.md)专题，掌握蛙跳法。当前进入给定电磁场中的粒子推进。
+从一维静电 PIC 开始，逐步理解和验证粒子与自洽电场的计算过程。第一个专题为[最小 PIC 等离子体振荡](projects/minimal-pic/README.md)，已完成最小试算与阶段性复述。随后完成[时间推进与能量误差](projects/pic-energy/README.md)专题，掌握蛙跳法。随后完成[电磁场中的粒子推进](projects/particle-em/README.md)专题，掌握 Boris 法与蛙跳法的结合。下一步研究非周期边界与电势求解。
 
 当前阶段路线见 [docs/roadmap.md](docs/roadmap.md)。
 
