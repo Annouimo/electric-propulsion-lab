@@ -1,0 +1,11 @@
+{
+  "L": 0.25, "A": 0.04, "N": 40,
+  "dt": 5e-10, "T": 1e-6,
+  "phi_l": 30, "phi_r": 0,
+  "U": 800000, "n0": 200000000, "temperature_eV": 1,
+  "B": 0.00008, "b0": 0.08, "b1": 0.15,
+  "ppc": 25, "seed": 7,
+  "sample_dt": 5e-9, "history_dt": 1e-8,
+  "average_bounds": [6e-7, 8e-7, 1e-6],
+  "snapshots": [1e-6]
+}

@@ -20,14 +20,23 @@
 
 ## 当前研究
 
-从一维静电 PIC 开始，逐步理解和验证粒子与自洽电场的计算过程。第一个专题为[最小 PIC 等离子体振荡](projects/minimal-pic/README.md)，已完成最小试算与阶段性复述。随后完成[时间推进与能量误差](projects/pic-energy/README.md)专题，掌握蛙跳法。随后完成[电磁场中的粒子推进](projects/particle-em/README.md)专题，掌握 Boris 法与蛙跳法的结合。随后完成[非周期边界与电势](projects/nonperiodic-field/README.md)专题，掌握固定电势的有限空间求场及 CIC 边界适配。随后完成[粒子注入与流出](projects/particle-injection/README.md)专题，掌握固定权重、通量加权采样与开放边界推进。下一步进行目标工况仿真。
+已完成首次完整 1D3V PIC 仿真里程碑。从一维周期静电 PIC 出发，逐步补齐时间推进、磁场运动、非周期求场和开放粒子边界，并组合为 SI 单位下的目标工况仿真。
 
-当前阶段路线见 [docs/roadmap.md](docs/roadmap.md)。
+| 专题 | 核心成果 |
+| --- | --- |
+| [最小 PIC 等离子体振荡](projects/minimal-pic/README.md) | CIC 与自洽静电计算 |
+| [时间推进与能量误差](projects/pic-energy/README.md) | 蛙跳时间层、离散误差 |
+| [电磁场中的粒子推进](projects/particle-em/README.md) | Boris 推进与 1D3V |
+| [非周期边界与电势](projects/nonperiodic-field/README.md) | 固定电势、边界控制体积 |
+| [粒子注入与流出](projects/particle-injection/README.md) | 固定权重、通量采样、吸收边界 |
+| [首次完整 1D3V 仿真](projects/target-pic/README.md) | 完整计算链路及可复算基线 |
 
-远期目标是在一维空间、三维速度（1D3V）的模型中，研究持续注入电子在自洽电场与局部外加磁场中的演化，求稳态电势与电子数密度。具体工况、模型假设及适用边界按实际研究逐步确认；任务书及工况参数须确认公开权限后再补充。
+下一阶段重点转向物理现象和数据分析，而非继续扩展通用计算框架。详见[研究路线](docs/roadmap.md)。
 
-运行当前 PIC 示例：
+运行公开示例（独立演示参数，不是任务书工况）：
 
 ```sh
-uv run python projects/minimal-pic/pic.py
+uv run python projects/target-pic/target_pic.py projects/target-pic/example.json output
 ```
+
+任务书及真实工况配置、原始结果未经公开权限确认不进入公开仓库。
