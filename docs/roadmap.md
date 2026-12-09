@@ -2,11 +2,10 @@
 
 阶段目标：尽快完成目标工况的首次完整、可运行且经过必要验证的 1D3V 仿真，观察持续注入电子在自洽静电场和局部外加磁场中的演化，判断能否达到稳态并获得电势和电子数密度分布。具体工况与模型假设按实际需求确认。
 
-已完成阶段性研究：[最小静电 PIC](../projects/minimal-pic/README.md)、[时间推进与能量误差](../projects/pic-energy/README.md)、[电磁场粒子推进](../projects/particle-em/README.md)、[非周期边界与电势](../projects/nonperiodic-field/README.md)。
+已完成阶段性研究：[最小静电 PIC](../projects/minimal-pic/README.md)、[时间推进与能量误差](../projects/pic-energy/README.md)、[电磁场粒子推进](../projects/particle-em/README.md)、[非周期边界与电势](../projects/nonperiodic-field/README.md)、[粒子注入与流出](../projects/particle-injection/README.md)。
 
 | 专题 | 核心内容与结束条件 |
 | --- | --- |
-| 粒子注入与流出 | 实现持续注入、边界流出和可变粒子数，验证粒子收支。 |
 | 目标工况仿真 | 组合必要能力，得到可解释的电势、密度、电场和粒子分布随时间的变化，判断是否达到稳态。 |
 
 优先补齐基础模型能力，保留必要正确性验证；深入误差分析、复杂边界物理、性能优化和通用化暂缓，遇到实际阻碍时再研究。路线可随认识调整，不预建所有专题，不维护额外验收流程。
