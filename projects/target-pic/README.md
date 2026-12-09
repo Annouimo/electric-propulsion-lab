@@ -12,7 +12,9 @@
 
 ## 运行
 
-[仿真脚本](target_pic.py) 为首次目标工况试算实际使用的原始源码，未改变计算算法。使用 Python 和 NumPy。
+[仿真主循环](target_pic.py) 依次展示注入、CIC 求场、Boris 推进、边界吸收和诊断调用；[物理计算](physics.py) 保存可独立阅读的电子源、场求解和推进公式，[诊断模块](diagnostics.py) 负责验证、统计与输出数组，不参与物理推进。代码使用 Python 和 NumPy，保留原有配置与输出格式。
+
+首次试算的原始源码原样保留于 [agents/first_run.py](agents/first_run.py)，不作为后续正常维护入口。辅助对比脚本 [agents/check_refactor.py](agents/check_refactor.py) 默认运行公开示例，也可传入自己的配置文件。
 
 ```sh
 uv run python projects/target-pic/target_pic.py projects/target-pic/example.json output
@@ -38,6 +40,8 @@ uv run python projects/target-pic/target_pic.py projects/target-pic/example.json
 输出 stats.json、diagnostics.npz；后者含密度、电势、电场的平均数据、各平均窗口、粒子收支和典型相空间快照。密度与节点电场坐标为 nodes，电势坐标为 faces；位置在整数时刻，速度在前半步。平均样本取推进和吸收之后、下一次注入之前的状态。
 
 首次真实工况已有基准、关闭磁场、减半时间步长三组结果；粒子收支、场积分约束和电势边界检查通过。相邻统计窗口接近，支持统计稳态判断，半步长对照支持首轮结果的稳定性。收尾时实际从私有成果包解出源码与基准配置，使用 NumPy 2.3.5 重新运行，统计 JSON 与原始全部 22 个诊断数组逐项完全一致。另验证端点 CIC、真空电场、分量 Boris 与一般向量公式。
+
+里程碑收尾后的代码整理：使用 NumPy 2.3.5 实际重跑私有基准、无磁场、半时间步长三个工况，全部统计字段和诊断数组均与首次归档结果逐项完全一致；公开示例的原始与新实现也逐项一致，CLI 输出通过检查。此验证仅证明重构保持已有计算结果，不增加物理精度证据。详见[重构记录](agents/2026-12-09-核心代码整理.md)。
 
 尚未单独检验近壁离散误差、网格及宏粒子数收敛、长期统计稳定性。物理解释与精度深化留到下一轮。
 
