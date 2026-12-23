@@ -3,7 +3,7 @@
 <style>body{margin:0;font:15px system-ui,sans-serif;background:#101923;color:#e6edf3}header{padding:14px 20px}h1{font-size:20px;margin:0 0 6px}p{margin:6px 0;color:#b6c5d4}#view{height:62vh;min-height:280px;position:relative}canvas{display:block;touch-action:none}#controls,#legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 20px}button,label{font:inherit}button{padding:6px 12px}label{display:flex;align-items:center;gap:5px}.dot{width:12px;height:12px;border-radius:3px;display:inline-block}#detail{padding:12px 20px;min-height:48px}#error{padding:20px;color:#ffb6a0}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
 <body><header><h1>霍尔推力器 · 结构示意</h1><p>传统环形通道｜拖动旋转，滚轮或双指缩放，点击部件查看说明。</p></header>
-<div id="view"></div><div id="controls"><label><input id="cut" type="checkbox" checked>四分之一剖切</label><button id="reset">重置视角</button></div><div id="legend"></div><div id="detail" aria-live="polite">选择部件查看说明。轴向 +Z 指向排气方向。</div><header><p>几何比例为教学示意，不代表具体型号；尚未包含电磁场、粒子轨迹或工况计算。</p></header>
+<div id="modes" style="padding:8px 20px;display:flex;gap:8px;flex-wrap:wrap"><button data-mode="all">整体结构</button><button data-mode="gas">放电与供气</button><button data-mode="mag">磁路结构</button></div><div id="view"></div><div id="controls"><label><input id="cut" type="checkbox" checked>四分之一剖切</label><button id="reset">自由视角</button><button id="front">出口正视</button><button id="side">轴向侧视</button><label><input id="field" type="checkbox">磁感线</label><label><input id="closed" type="checkbox">闭合磁路</label><button id="reverse">反转磁极</button></div><div id="legend"></div><div id="detail" aria-live="polite">选择部件查看说明。轴向 +Z 指向排气方向。</div><header><p>几何比例为教学示意，不代表具体型号；磁感线为定性示意，不代表计算结果；尚未包含粒子轨迹。</p></header>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -11,12 +11,14 @@ const view=document.querySelector('#view'), scene=new THREE.Scene();scene.backgr
 const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.up.set(0,0,1);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.append(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;
-function reset(){camera.position.set(8,-10,8);orbit.target.set(0,0,0);orbit.update()}reset();
+function reset(){camera.position.set(8,10,8);orbit.target.set(0,0,0);orbit.update()}reset();
 scene.add(new THREE.HemisphereLight(0xffffff,0x536477,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(5,-4,8);scene.add(light);
 const groups=[],legend=document.querySelector('#legend'),detail=document.querySelector('#detail');
-function part(name,color,description){const group=new THREE.Group();scene.add(group);group.userData={name,description};groups.push(group);const label=document.createElement('label'),input=document.createElement('input'),dot=document.createElement('span');input.type='checkbox';input.checked=true;input.onchange=()=>group.visible=input.checked;dot.className='dot';dot.style.background='#'+color.toString(16).padStart(6,'0');label.append(input,dot,name);legend.append(label);return {group,material:new THREE.MeshStandardMaterial({color,roughness:.65,metalness:.15})}}
+function part(name,color,description){const group=new THREE.Group();scene.add(group);group.userData={name,description};groups.push(group);const label=document.createElement('label'),input=document.createElement('input'),dot=document.createElement('span');input.type='checkbox';input.checked=true;input.onchange=()=>group.visible=input.checked;dot.className='dot';dot.style.background='#'+color.toString(16).padStart(6,'0');label.append(input,dot,name);legend.append(label);group.userData.input=input;return {group,material:new THREE.MeshStandardMaterial({color,roughness:.65,metalness:.15})}}
 const ceramic=part('陶瓷通道壁',0xe8d9bd,'内外两圈陶瓷壁围成环形放电通道，通道前端开放。');
-const anode=part('阳极 / 供气环',0xd9a63c,'位于通道上游底部，供气结构与阳极在本示意中合并表达。');
+const anode=part('阳极',0xd9a63c,'通道底部环形导体，连接放电电源正极。');
+const gas=part('供气分配腔',0xc38c50,'环形分配腔及入口，气体沿圆周分配。');
+const holes=part('供气孔与流向',0x67c5ff,'蓝色标记表示供气孔位置及中性气体流向，孔数和尺寸仅为示意。');
 const poles=part('内外磁极',0x8099b6,'位于出口附近，构成磁路的极面，使通道附近形成主要径向磁场。');
 const coils=part('励磁线圈',0xb76b42,'内外励磁线圈提供磁动势；这里只表示线圈包络，不表示实际绕组。');
 const yoke=part('磁轭 / 磁芯',0x526478,'连接内外磁路，为磁通提供回路。');
@@ -27,16 +29,31 @@ function ring(p,ri,ro,z0,z1){const args=[ri,ro,z0,z1],mesh=new THREE.Mesh(ringGe
 // Z axis: upstream negative, exit at z=1. Channel void: 1.35 < r < 2.35.
 ring(ceramic,1.12,1.35,-1.25,1);ring(ceramic,2.35,2.58,-1.25,1);
 ring(anode,1.35,2.35,-1.4,-1.25);
-ring(poles,.15,1.12,.65,1.05);ring(poles,2.58,3.25,.65,1.05);
+ring(gas,1.35,1.44,-1.65,-1.4);ring(gas,2.26,2.35,-1.65,-1.4);ring(gas,1.35,2.35,-1.70,-1.65);
+const holeObjects=[];
+for(let i=0;i<32;i++){const a=(i+.5)*Math.PI/16,r=1.85;const pos=new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),-1.24);const m=new THREE.Mesh(new THREE.CircleGeometry(.055,16),holes.material);m.position.copy(pos);holes.group.add(m);const arrow=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),pos,.42,0x67c5ff,.12,.07);holes.group.add(arrow);holeObjects.push({m,arrow,a});}
+const inlet=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.38,16),gas.material);inlet.rotation.x=Math.PI/2;inlet.position.set(1.85,0,-1.89);gas.group.add(inlet);
+const inner=ring(poles,0,1.12,.65,1.05),outer=ring(poles,2.58,3.25,.65,1.05);inner.material=poles.material.clone();outer.material=poles.material.clone();
 ring(coils,.48,1.02,-1.12,.45);ring(coils,2.73,3.13,-1.12,.45);
-ring(yoke,0,.48,-1.65,.65);ring(yoke,3.13,3.35,-1.65,.65);ring(yoke,0,3.35,-1.85,-1.65);
+ring(yoke,0,.48,-1.65,.65);ring(yoke,3.13,3.35,-1.65,.65);ring(yoke,0,3.35,-2.15,-1.95);ring(yoke,0,.48,-1.95,-1.65);ring(yoke,3.13,3.35,-1.95,-1.65);
 const tube=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,1.15,32),cathode.material);tube.rotation.x=Math.PI/2;tube.position.set(3.55,0,.65);cathode.group.add(tube);
 const tip=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,24),cathode.material);tip.rotation.x=Math.PI/2;tip.position.set(3.55,0,1.3);cathode.group.add(tip);
 const axis=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1.15),1.6,0x87d5ff,.25,.13);scene.add(axis);
-document.querySelector('#cut').onchange=e=>{for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,e.target.checked)}};
+const fieldGroup=new THREE.Group();scene.add(fieldGroup);let reversed=false;
+const field=document.querySelector('#field'),closed=document.querySelector('#closed'),cut=document.querySelector('#cut');
+function redrawField(){for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;inner.material.color.set(field.checked?(reversed?0x527fc4:0xcf5656):0x8099b6);outer.material.color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
+for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;if(cut.checked&&a<Math.PI/2)continue;const v=(r,z)=>new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z);const pts=closed.checked?[v(.24,-2.05),v(.24,.85),v(1.12,.85),v(2.58,.85),v(3.23,.85),v(3.23,-2.05),v(.24,-2.05)]:[v(1.12,.85),v(2.58,.85)];if(reversed)pts.reverse();const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x53df95,depthTest:!closed.checked}));line.renderOrder=3;fieldGroup.add(line);for(let j=0;j<pts.length-1;j++){const d=pts[j+1].clone().sub(pts[j]);const len=d.length();if(len<.3)continue;const arrow=new THREE.ArrowHelper(d.normalize(),pts[j].clone().lerp(pts[j+1],.42),Math.min(.3,len*.4),0x53df95,.12,.08);if(closed.checked)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=4}});fieldGroup.add(arrow)}}
+document.querySelector('#reverse').textContent=reversed?'内 S / 外 N · 反转':'内 N / 外 S · 反转';}
+function applyCut(){for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,cut.checked)}for(const {m,arrow,a} of holeObjects)m.visible=arrow.visible=!cut.checked||a>=Math.PI/2;redrawField()}
+cut.onchange=applyCut;field.onchange=closed.onchange=redrawField;document.querySelector('#reverse').onclick=()=>{reversed=!reversed;field.checked=true;redrawField()};
+function mode(name){const selected=name==='gas'?[ceramic,anode,gas,holes,cathode]:name==='mag'?[poles,coils,yoke]:[ceramic,anode,gas,poles,coils,yoke,cathode];for(const g of groups)g.visible=g.userData.input.checked=selected.some(p=>p.group===g);field.checked=name==='mag';closed.checked=false;cut.checked=true;applyCut();reset();document.querySelectorAll('[data-mode]').forEach(b=>b.style.background=b.dataset.mode===name?'#91c5e8':'');detail.textContent=name==='gas'?'观察入口、环形分配腔与供气孔。蓝色箭头为定性气流。':name==='mag'?'红色 N 极，蓝色 S 极；可开启完整磁路查看磁通回路。':'选择部件查看说明。轴向 +Z 指向排气方向。'}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));
+document.querySelector('#front').onclick=()=>{camera.position.set(0,.001,13);orbit.target.set(0,0,0);orbit.update()};
+document.querySelector('#side').onclick=()=>{camera.position.set(13,0,0);orbit.target.set(0,0,0);orbit.update()};
+mode('all');
 document.querySelector('#reset').onclick=reset;
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(groups.filter(g=>g.visible),true)[0];if(hit){const d=hit.object.parent.userData;detail.textContent=d.name+'：'+d.description}});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(groups.filter(g=>g.visible),true)[0];if(hit){let obj=hit.object;while(obj&&!obj.userData.name)obj=obj.parent;if(!obj)return;const d=obj.userData;detail.textContent=d.name+'：'+d.description}});
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(view);resize();renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,camera)});
 </script></body></html>
