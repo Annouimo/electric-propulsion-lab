@@ -53,7 +53,7 @@ const tip=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,24),cathode.mater
 const axis=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1.15),1.6,0x7952a0,.25,.13);scene.add(axis);
 const fieldGroup=new THREE.Group();scene.add(fieldGroup);let reversed=false;
 const field=document.querySelector('#field'),closed=document.querySelector('#closed'),cut=document.querySelector('#cut');
-function redrawField(){for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{if(o.type!=="ArrowHelper")v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;inner.material.color.set(field.checked?(reversed?0x555da5:0xcf5656):0x8099b6);outer.material.color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
+function redrawField(){for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{if(o.type!=="ArrowHelper")v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;(materials.get(inner)?.material||inner.material).color.set(field.checked?(reversed?0x555da5:0xcf5656):0x8099b6);(materials.get(outer)?.material||outer.material).color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
 for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;if(cut.checked&&a<Math.PI/2)continue;const v=(r,z)=>new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z);const pts=closed.checked?[v(.24,-2.05),v(.24,.85),v(1.12,.85),v(2.58,.85),v(3.23,.85),v(3.23,-2.05),v(.24,-2.05)]:[v(1.12,.85),v(2.58,.85)];if(reversed)pts.reverse();const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7952a0,depthTest:!closed.checked}));line.renderOrder=3;fieldGroup.add(line);for(let j=0;j<pts.length-1;j++){const d=pts[j+1].clone().sub(pts[j]);const len=d.length();if(len<.3)continue;const arrow=new THREE.ArrowHelper(d.normalize(),pts[j].clone().lerp(pts[j+1],.42),Math.min(.3,len*.4),0x7952a0,.12,.08);if(closed.checked)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=4}});fieldGroup.add(arrow)}}
 document.querySelector('#reverse').textContent=reversed?'内 S / 外 N · 反转':'内 N / 外 S · 反转';}
 function applyCut(){anodeMesh.geometry.dispose();anodeMesh.geometry=perforatedAnode(cut.checked);for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,cut.checked)}for(const {m,arrow,a} of holeObjects)m.visible=arrow.visible=!cut.checked||a>=Math.PI/2;redrawField()}
@@ -64,24 +64,24 @@ document.querySelector('#side').onclick=()=>{camera.position.set(13,0,0);orbit.t
 document.querySelector('#reset').onclick=reset;
 const tree=document.querySelector('#tree'),nodes=[],materials=new Map();
 const highlightColor=0x00a9d6;
-const fillMaterial=new THREE.MeshBasicMaterial({color:highlightColor,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+
 const edgeMaterial=new LineMaterial({color:0x00a9d6,linewidth:3,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-const hiddenEdgeMaterial=new LineMaterial({color:highlightColor,linewidth:2,depthFunc:THREE.GreaterDepth,depthWrite:false,transparent:true,opacity:.65,dashed:true,dashSize:.13,gapSize:.09});
+const hiddenEdgeMaterial=new LineMaterial({color:highlightColor,linewidth:1.5,depthFunc:THREE.GreaterDepth,depthWrite:false,transparent:true,opacity:.25,dashed:true,dashSize:.13,gapSize:.09});
 const overlay=new THREE.Group();scene.add(overlay);
-for(const g of groups)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;materials.set(o,{group:g,material:o.material});}});
+for(const g of groups)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;const selectedMaterial=o.material.clone();selectedMaterial.color.setHex(highlightColor);materials.set(o,{group:g,material:o.material,selectedMaterial});}});
 let selected=[],hovered=[];
 function clearOverlay(){for(const o of [...overlay.children]){overlay.remove(o);if(o.userData.ownsGeometry)o.geometry.dispose();}}
 function renderSelection(){
  clearOverlay();
  holes.group.visible=selected.includes(holes.group)||hovered.includes(holes.group);
  scene.updateMatrixWorld(true);
- for(const [mesh,{group}] of materials){
+ for(const [mesh,{group,material,selectedMaterial}] of materials){
   const isSelected=selected.includes(group),isHovered=hovered.includes(group);
+  mesh.material=isSelected?selectedMaterial:material;
   if((!isSelected&&!isHovered)||!group.visible)continue;
   let visible=true;for(let p=mesh;p&&p!==scene;p=p.parent)if(!p.visible)visible=false;
   if(!visible)continue;
   const attach=(obj,order)=>{obj.matrixAutoUpdate=false;obj.matrix.copy(mesh.matrixWorld);obj.renderOrder=order;overlay.add(obj);};
-  if(isSelected)attach(new THREE.Mesh(mesh.geometry,fillMaterial),10);
   const raw=new THREE.EdgesGeometry(mesh.geometry,25);const edges=new LineSegmentsGeometry().setPositions(raw.attributes.position.array);raw.dispose();
   const visibleEdges=new LineSegments2(edges,edgeMaterial);visibleEdges.userData.ownsGeometry=true;attach(visibleEdges,11);
   const hiddenEdges=new LineSegments2(edges,hiddenEdgeMaterial);hiddenEdges.computeLineDistances();attach(hiddenEdges,12);
