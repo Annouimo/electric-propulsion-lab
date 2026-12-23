@@ -2,29 +2,32 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>霍尔推力器 · 结构示意</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;color:#263746;background:#f4f6f8;overflow:hidden}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,summary:focus-visible{outline:2px solid #2878b8}[hidden]{display:none!important}
-#app{display:grid;grid-template-columns:280px minmax(0,1fr);height:100dvh}#sidebar{background:#fff;border-right:1px solid #d4dce3;display:flex;flex-direction:column;min-height:0}header{padding:20px 18px 16px;border-bottom:1px solid #e4e9ed}h1{font-size:20px;margin:0}header p{font-size:12px;color:#687888;margin:5px 0 0}#tree{padding:12px 8px;overflow:auto;flex:1;min-height:0}.branch{margin:4px 0 12px}.branch summary{padding:8px 10px;font-weight:650;cursor:pointer}.node{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:9px 12px 9px 28px;border-radius:5px}.node:hover,.node.preview{background:#edf4fa}.node.selected,.branch summary.selected{background:#dcebf9;color:#165b96}.dot{width:11px;height:11px;border-radius:3px;flex:none}#detail{padding:16px 18px;border-top:1px solid #e4e9ed;line-height:1.6;font-size:14px;min-height:105px;max-height:35%;overflow:auto}#detail h2{font-size:16px;margin:0 0 7px}#detail p{margin:0}#view{position:relative;min-width:0;min-height:0}canvas{display:block;touch-action:none}#toolbar{position:absolute;z-index:2;top:16px;right:16px;display:flex;gap:8px;align-items:center}#toolbar button,#advanced summary{border:1px solid #ccd6df;border-radius:7px;background:white;padding:8px 12px;font-size:13px}#advanced{position:relative}#advanced summary{cursor:pointer;list-style:none}#controls{position:absolute;right:0;top:42px;width:210px;background:white;border:1px solid #ccd6df;border-radius:8px;padding:12px;display:grid;gap:10px}#controls label{display:flex;gap:7px;align-items:center}#hint{position:absolute;bottom:15px;left:16px;color:#687888;font-size:12px;pointer-events:none}#note{font-size:11px;color:#687888;padding:10px 18px;border-top:1px solid #e4e9ed}
+#app{display:grid;grid-template-columns:280px minmax(0,1fr);height:100dvh}#sidebar{background:#fff;border-right:1px solid #d4dce3;display:flex;flex-direction:column;min-height:0}header{padding:20px 18px 16px;border-bottom:1px solid #e4e9ed}h1{font-size:20px;margin:0}header p{font-size:12px;color:#687888;margin:5px 0 0}#tree{padding:12px 8px;overflow:auto;flex:1;min-height:0}.branch{margin:4px 0 12px}.branch summary{padding:8px 10px;font-weight:650;cursor:pointer}.node{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:9px 12px 9px 28px;border-radius:5px}.node:hover,.node.preview{background:#e7f6fa}.node.selected,.branch summary.selected{background:#d9f2f8;color:#006b86}.dot{width:11px;height:11px;border-radius:3px;flex:none}#detail{padding:16px 18px;border-top:1px solid #e4e9ed;line-height:1.6;font-size:14px;min-height:105px;max-height:35%;overflow:auto}#detail h2{font-size:16px;margin:0 0 7px}#detail p{margin:0}#view{position:relative;min-width:0;min-height:0}canvas{display:block;touch-action:none}#toolbar{position:absolute;z-index:2;top:16px;right:16px;display:flex;gap:8px;align-items:center}#toolbar button,#advanced summary{border:1px solid #ccd6df;border-radius:7px;background:white;padding:8px 12px;font-size:13px}#advanced{position:relative}#advanced summary{cursor:pointer;list-style:none}#controls{position:absolute;right:0;top:42px;width:210px;background:white;border:1px solid #ccd6df;border-radius:8px;padding:12px;display:grid;gap:10px}#controls label{display:flex;gap:7px;align-items:center}#hint{position:absolute;bottom:15px;left:16px;color:#687888;font-size:12px;pointer-events:none}#note{font-size:11px;color:#687888;padding:10px 18px;border-top:1px solid #e4e9ed}
 @media(max-width:700px){#app{grid-template-columns:185px minmax(0,1fr)}header{padding:14px 10px}h1{font-size:17px}.node{padding:10px 5px 10px 15px;font-size:13px}#detail{padding:10px;font-size:12px}#toolbar{top:8px;right:8px;gap:4px}#toolbar button,#advanced summary{padding:7px;font-size:12px}#hint{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
 <body><main id="app"><aside id="sidebar"><header><h1>霍尔推力器</h1><p>环形通道 · 结构图解</p></header><nav id="tree" aria-label="部件树"></nav><div id="detail" aria-live="polite">选择部件查看说明。</div><div id="note">教学示意 · 非具体型号</div></aside><div id="view"><div id="toolbar"><button id="reset">恢复视角</button><details id="advanced"><summary>显示设置</summary><div id="controls"><label><input id="cut" type="checkbox" checked>剖切</label><button id="front">出口正视</button><button id="side">轴向侧视</button><label><input id="field" type="checkbox">磁感线</label><label><input id="closed" type="checkbox">闭合磁路</label><button id="reverse">反转磁极</button></div></details></div><div id="hint">拖动旋转 · 滚轮或双指缩放 · 点击选择</div></div></main><script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 const view=document.querySelector('#view'), scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f6f8);
 const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.up.set(0,0,1);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.append(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;
 function reset(){const aspect=view.clientWidth/Math.max(1,view.clientHeight);const distance=aspect<1?Math.max(15,11/aspect):11;camera.position.set(0.55,0.72,0.48).normalize().multiplyScalar(distance);orbit.target.set(0,0,-.25);orbit.update()}reset();
-scene.add(new THREE.HemisphereLight(0xffffff,0xaeb9c4,2.4));const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(5,-4,8);scene.add(light);
+scene.add(new THREE.HemisphereLight(0xffffff,0xaeb9c4,1.65));const light=new THREE.DirectionalLight(0xffffff,1.8);light.position.set(5,-4,8);scene.add(light);
 const groups=[],detail=document.querySelector('#detail');
 function part(name,color,description){const group=new THREE.Group();scene.add(group);group.userData={name,description,color};groups.push(group);return {group,material:new THREE.MeshStandardMaterial({color,roughness:.65,metalness:.15})}}
 const ceramic=part('陶瓷通道壁',0xe8d9bd,'内外两圈陶瓷壁围成环形放电通道，通道前端开放。');
 const anode=part('阳极',0xd9a63c,'通道底部环形导体，连接放电电源正极。');
 const gas=part('供气分配腔',0xc38c50,'环形分配腔及入口，气体沿圆周分配。');
-const holes=part('供气孔与流向',0x168c86,'贯通孔连接分配腔与通道，青色箭头表示中性气体流向，孔数和尺寸仅为示意。');
+const holes=part('供气孔与流向',0x397c42,'贯通孔连接分配腔与通道，绿色箭头表示中性气体流向，孔数和尺寸仅为示意。');
 const poles=part('内外磁极',0x8099b6,'位于出口附近，构成磁路的极面，使通道附近形成主要径向磁场。');
 const coils=part('励磁线圈',0xb76b42,'内外励磁线圈提供磁动势；这里只表示线圈包络，不表示实际绕组。');
 const yoke=part('磁轭 / 磁芯',0x526478,'连接内外磁路，为磁通提供回路。');
-const cathode=part('外置阴极',0x60c9ba,'在出口外侧发射电子，为放电及离子束中和提供电子。');
+const cathode=part('外置阴极',0x8c8b80,'在出口外侧发射电子，为放电及离子束中和提供电子。');
 const rings=[];
 function ringGeometry(ri,ro,z0,z1,cut){const start=cut?Math.PI/2:0,span=cut?Math.PI*1.5:Math.PI*2,n=96,positions=[],indices=[];for(let i=0;i<=n;i++){const a=start+span*i/n;for(const [r,z] of [[ri,z0],[ro,z0],[ro,z1],[ri,z1]])positions.push(r*Math.cos(a),r*Math.sin(a),z)}for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=4*i+j,b=4*i+(j+1)%4,c=b+4,d=a+4;indices.push(a,b,c,a,c,d)}if(cut){indices.push(0,2,1,0,3,2);const a=4*n;indices.push(a,a+1,a+2,a,a+2,a+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g}
 function ring(p,ri,ro,z0,z1){const args=[ri,ro,z0,z1],mesh=new THREE.Mesh(ringGeometry(...args,true),p.material);p.material.side=THREE.DoubleSide;p.group.add(mesh);rings.push({mesh,args});return mesh}
@@ -40,29 +43,51 @@ function perforatedAnode(cut){
 const anodeMesh=new THREE.Mesh(perforatedAnode(true),anode.material);anode.group.add(anodeMesh);
 ring(gas,1.35,1.44,-1.65,-1.4);ring(gas,2.26,2.35,-1.65,-1.4);ring(gas,1.35,2.35,-1.70,-1.65);
 const holeObjects=[];
-for(let i=0;i<32;i++){const a=(i+.5)*Math.PI/16,r=1.85;const pos=new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),-1.24);const m=new THREE.Object3D();m.position.copy(pos);holes.group.add(m);const arrow=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),pos,.42,0x67c5ff,.12,.07);holes.group.add(arrow);holeObjects.push({m,arrow,a});}
+for(let i=0;i<32;i++){const a=(i+.5)*Math.PI/16,r=1.85;const pos=new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),-1.24);const m=new THREE.Object3D();m.position.copy(pos);holes.group.add(m);const arrow=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),pos,.42,0x397c42,.12,.07);holes.group.add(arrow);holeObjects.push({m,arrow,a});}
 const inlet=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.38,16),gas.material);inlet.rotation.x=Math.PI/2;inlet.position.set(1.85,0,-1.89);gas.group.add(inlet);
 const inner=ring(poles,0,1.12,.65,1.05),outer=ring(poles,2.58,3.25,.65,1.05);inner.material=poles.material.clone();outer.material=poles.material.clone();
 ring(coils,.48,1.02,-1.12,.45);ring(coils,2.73,3.13,-1.12,.45);
 ring(yoke,0,.48,-1.65,.65);ring(yoke,3.13,3.35,-1.65,.65);ring(yoke,0,3.35,-2.15,-1.95);ring(yoke,0,.48,-1.95,-1.65);ring(yoke,3.13,3.35,-1.95,-1.65);
 const tube=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,1.15,32),cathode.material);tube.rotation.x=Math.PI/2;tube.position.set(3.55,0,.65);cathode.group.add(tube);
 const tip=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,24),cathode.material);tip.rotation.x=Math.PI/2;tip.position.set(3.55,0,1.3);cathode.group.add(tip);
-const axis=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1.15),1.6,0x2379b5,.25,.13);scene.add(axis);
+const axis=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1.15),1.6,0x7952a0,.25,.13);scene.add(axis);
 const fieldGroup=new THREE.Group();scene.add(fieldGroup);let reversed=false;
 const field=document.querySelector('#field'),closed=document.querySelector('#closed'),cut=document.querySelector('#cut');
-function redrawField(){for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;inner.material.color.set(field.checked?(reversed?0x527fc4:0xcf5656):0x8099b6);outer.material.color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
-for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;if(cut.checked&&a<Math.PI/2)continue;const v=(r,z)=>new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z);const pts=closed.checked?[v(.24,-2.05),v(.24,.85),v(1.12,.85),v(2.58,.85),v(3.23,.85),v(3.23,-2.05),v(.24,-2.05)]:[v(1.12,.85),v(2.58,.85)];if(reversed)pts.reverse();const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x2379b5,depthTest:!closed.checked}));line.renderOrder=3;fieldGroup.add(line);for(let j=0;j<pts.length-1;j++){const d=pts[j+1].clone().sub(pts[j]);const len=d.length();if(len<.3)continue;const arrow=new THREE.ArrowHelper(d.normalize(),pts[j].clone().lerp(pts[j+1],.42),Math.min(.3,len*.4),0x2379b5,.12,.08);if(closed.checked)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=4}});fieldGroup.add(arrow)}}
+function redrawField(){for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{if(o.type!=="ArrowHelper")v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;inner.material.color.set(field.checked?(reversed?0x555da5:0xcf5656):0x8099b6);outer.material.color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
+for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;if(cut.checked&&a<Math.PI/2)continue;const v=(r,z)=>new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z);const pts=closed.checked?[v(.24,-2.05),v(.24,.85),v(1.12,.85),v(2.58,.85),v(3.23,.85),v(3.23,-2.05),v(.24,-2.05)]:[v(1.12,.85),v(2.58,.85)];if(reversed)pts.reverse();const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7952a0,depthTest:!closed.checked}));line.renderOrder=3;fieldGroup.add(line);for(let j=0;j<pts.length-1;j++){const d=pts[j+1].clone().sub(pts[j]);const len=d.length();if(len<.3)continue;const arrow=new THREE.ArrowHelper(d.normalize(),pts[j].clone().lerp(pts[j+1],.42),Math.min(.3,len*.4),0x7952a0,.12,.08);if(closed.checked)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=4}});fieldGroup.add(arrow)}}
 document.querySelector('#reverse').textContent=reversed?'内 S / 外 N · 反转':'内 N / 外 S · 反转';}
 function applyCut(){anodeMesh.geometry.dispose();anodeMesh.geometry=perforatedAnode(cut.checked);for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,cut.checked)}for(const {m,arrow,a} of holeObjects)m.visible=arrow.visible=!cut.checked||a>=Math.PI/2;redrawField()}
-cut.onchange=applyCut;field.onchange=closed.onchange=redrawField;document.querySelector('#reverse').onclick=()=>{reversed=!reversed;field.checked=true;redrawField()};
+cut.onchange=()=>{clearOverlay();applyCut();renderSelection();};field.onchange=closed.onchange=redrawField;document.querySelector('#reverse').onclick=()=>{reversed=!reversed;field.checked=true;redrawField()};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,.001,13);orbit.target.set(0,0,0);orbit.update()};
 document.querySelector('#side').onclick=()=>{camera.position.set(13,0,0);orbit.target.set(0,0,0);orbit.update()};
 
 document.querySelector('#reset').onclick=reset;
 const tree=document.querySelector('#tree'),nodes=[],materials=new Map();
-for(const g of groups)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();materials.set(o,{group:g,material:o.material});}});
+const highlightColor=0x00a9d6;
+const fillMaterial=new THREE.MeshBasicMaterial({color:highlightColor,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const edgeMaterial=new LineMaterial({color:0x00a9d6,linewidth:3,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const hiddenEdgeMaterial=new LineMaterial({color:highlightColor,linewidth:2,depthFunc:THREE.GreaterDepth,depthWrite:false,transparent:true,opacity:.65,dashed:true,dashSize:.13,gapSize:.09});
+const overlay=new THREE.Group();scene.add(overlay);
+for(const g of groups)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;materials.set(o,{group:g,material:o.material});}});
 let selected=[],hovered=[];
-function renderSelection(){const active=hovered.length?hovered:selected;holes.group.visible=active.includes(holes.group);for(const {group,material:m} of materials.values()){const on=active.includes(group);m.transparent=active.length>0&&!on;m.opacity=m.transparent?.22:1;m.depthWrite=!m.transparent;m.emissive.setHex(on?0x315e82:0x000000);m.emissiveIntensity=on?.32:0;m.needsUpdate=true;}for(const n of nodes){n.el.classList.toggle('selected',selected.length>0&&n.groups.length===selected.length&&n.groups.every(g=>selected.includes(g)));n.el.classList.toggle('preview',hovered.length>0&&n.groups.length===hovered.length&&n.groups.every(g=>hovered.includes(g)));}}
+function clearOverlay(){for(const o of [...overlay.children]){overlay.remove(o);if(o.userData.ownsGeometry)o.geometry.dispose();}}
+function renderSelection(){
+ clearOverlay();
+ holes.group.visible=selected.includes(holes.group)||hovered.includes(holes.group);
+ scene.updateMatrixWorld(true);
+ for(const [mesh,{group}] of materials){
+  const isSelected=selected.includes(group),isHovered=hovered.includes(group);
+  if((!isSelected&&!isHovered)||!group.visible)continue;
+  let visible=true;for(let p=mesh;p&&p!==scene;p=p.parent)if(!p.visible)visible=false;
+  if(!visible)continue;
+  const attach=(obj,order)=>{obj.matrixAutoUpdate=false;obj.matrix.copy(mesh.matrixWorld);obj.renderOrder=order;overlay.add(obj);};
+  if(isSelected)attach(new THREE.Mesh(mesh.geometry,fillMaterial),10);
+  const raw=new THREE.EdgesGeometry(mesh.geometry,25);const edges=new LineSegmentsGeometry().setPositions(raw.attributes.position.array);raw.dispose();
+  const visibleEdges=new LineSegments2(edges,edgeMaterial);visibleEdges.userData.ownsGeometry=true;attach(visibleEdges,11);
+  const hiddenEdges=new LineSegments2(edges,hiddenEdgeMaterial);hiddenEdges.computeLineDistances();attach(hiddenEdges,12);
+ }
+ for(const n of nodes){n.el.classList.toggle('selected',selected.length>0&&n.groups.length===selected.length&&n.groups.every(g=>selected.includes(g)));n.el.classList.toggle('preview',hovered.length>0&&n.groups.length===hovered.length&&n.groups.every(g=>hovered.includes(g)));}
+}
 function choose(gs,name,description){selected=gs;hovered=[];detail.replaceChildren();if(gs.length){const h=document.createElement('h2'),p=document.createElement('p');h.textContent=name;p.textContent=description;detail.append(h,p);}else detail.textContent='选择部件查看说明。';renderSelection();}
 function bindNode(el,gs,name,description){nodes.push({el,groups:gs});el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=gs;renderSelection();}});el.addEventListener('pointerleave',()=>{hovered=[];renderSelection();});el.addEventListener('click',()=>choose(gs,name,description));}
 function branch(name,parts,description){const d=document.createElement('details');d.className='branch';d.open=true;const summary=document.createElement('summary');summary.textContent=name;d.append(summary);const gs=parts.map(p=>p.group);bindNode(summary,gs,name,description);for(const p of parts){const g=p.group,btn=document.createElement('button'),dot=document.createElement('span');btn.className='node';dot.className='dot';dot.style.background='#'+g.userData.color.toString(16).padStart(6,'0');btn.append(dot,g.userData.name);bindNode(btn,[g],g.userData.name,g.userData.description);d.append(btn);}tree.append(d);}
@@ -75,7 +100,8 @@ function pick(e){const b=renderer.domElement.getBoundingClientRect();mouse.set((
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5){down=null;return;}down=null;const g=pick(e);if(g)choose([g],g.userData.name,g.userData.description);else choose([]);});
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down||e.buttons)return;const g=pick(e);const next=g?[g]:[];if(next[0]!==hovered[0]||next.length!==hovered.length){hovered=next;renderSelection();}});
+renderer.domElement.addEventListener('pointercancel',()=>{down=null;hovered=[];renderSelection();});
 renderer.domElement.addEventListener('pointerleave',()=>{down=null;hovered=[];renderSelection();});
-holes.group.visible=false;field.checked=false;redrawField();
-function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(view);resize();renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,camera)});
+holes.group.visible=false;field.checked=false;redrawField();renderSelection();
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();edgeMaterial.resolution.set(w,h);hiddenEdgeMaterial.resolution.set(w,h)}new ResizeObserver(resize).observe(view);resize();renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,camera)});
 </script></body></html>
