@@ -17,7 +17,7 @@
 首次试算的原始源码原样保留于 [agents/first_run.py](agents/first_run.py)，不作为后续正常维护入口。辅助对比脚本 [agents/check_refactor.py](agents/check_refactor.py) 默认运行公开示例，也可传入自己的配置文件。
 
 ```sh
-uv run python projects/target-pic/target_pic.py projects/target-pic/example.json output
+uv run python 1d-pic/target-pic/target_pic.py 1d-pic/target-pic/example.json output
 ```
 
 [公开示例](example.json) 是独立选取的短时演示工况，仅验证运行链路，不是任务书工况或物理对照。已实际运行通过。使用自己的 JSON 可替换参数；复算首次真实工况须使用私有成果包中的配置。

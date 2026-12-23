@@ -1,10 +1,10 @@
-# 当前研究路线
+# 1D-PIC 研究
 
 ## 已完成：首次完整 1D3V PIC 仿真
 
 从基础算法到完整计算链路：
 
-[最小静电 PIC](../projects/minimal-pic/README.md) → [时间推进与能量误差](../projects/pic-energy/README.md) → [电磁场中的粒子推进](../projects/particle-em/README.md) → [非周期边界与电势](../projects/nonperiodic-field/README.md) → [粒子注入与流出](../projects/particle-injection/README.md) → [首次完整 1D3V 仿真](../projects/target-pic/README.md)。
+[最小静电 PIC](minimal-pic/README.md) → [时间推进与能量误差](pic-energy/README.md) → [电磁场中的粒子推进](particle-em/README.md) → [非周期边界与电势](nonperiodic-field/README.md) → [粒子注入与流出](particle-injection/README.md) → [首次完整 1D3V 仿真](target-pic/README.md)。
 
 基准工况、无磁场对照和半时间步长对照已有结果。收尾时使用归档的原始脚本复算基准工况，统计 JSON 与全部 22 个诊断数组逐项完全一致。达到基础计算能力建设的阶段目标，不等同于所有物理解释及数值精度已经完成验证。
 
@@ -16,3 +16,13 @@
 - 保持结果、配置与代码版本对应；不预建通用 PIC 框架，不提前建设 GitHub Actions 仿真工作流。
 
 具体工况参数、物理结果及适用边界按实际研究逐步确认。原有各专题的历史笔记保留；本轮复核不代表逐项重跑所有历史试算。
+
+## 公开示例
+
+在仓库根目录运行：
+
+```sh
+uv run python 1d-pic/target-pic/target_pic.py 1d-pic/target-pic/example.json output
+```
+
+示例参数不是任务书工况。
