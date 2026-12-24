@@ -4,9 +4,9 @@
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;color:#263746;background:#f4f6f8;overflow:hidden}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,summary:focus-visible{outline:2px solid #2878b8}[hidden]{display:none!important}
 #app{display:grid;grid-template-columns:280px minmax(0,1fr);height:100dvh}#sidebar{background:#fff;border-right:1px solid #d4dce3;display:flex;flex-direction:column;min-height:0}header{padding:20px 18px 16px;border-bottom:1px solid #e4e9ed}h1{font-size:20px;margin:0}header p{font-size:12px;color:#687888;margin:5px 0 0}#tree{padding:12px 8px;overflow:auto;flex:1;min-height:0}.branch{margin:4px 0 12px}.branch summary{padding:8px 10px;font-weight:650;cursor:pointer}.node{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:9px 12px 9px 28px;border-radius:5px}.node:hover,.node.preview{background:#e7f6fa}.node.selected,.branch summary.selected{background:#d9f2f8;color:#006b86}.dot{width:11px;height:11px;border-radius:3px;flex:none}#detail{padding:16px 18px;border-top:1px solid #e4e9ed;line-height:1.6;font-size:14px;min-height:105px;max-height:35%;overflow:auto}#detail h2{font-size:16px;margin:0 0 7px}#detail p{margin:0}#view{position:relative;min-width:0;min-height:0}canvas{display:block;touch-action:none}#toolbar{position:absolute;z-index:2;top:16px;right:16px;display:flex;gap:8px;align-items:center}#toolbar button,#advanced summary{border:1px solid #ccd6df;border-radius:7px;background:white;padding:8px 12px;font-size:13px}#advanced{position:relative}#advanced summary{cursor:pointer;list-style:none}#controls{position:absolute;right:0;top:42px;width:210px;background:white;border:1px solid #ccd6df;border-radius:8px;padding:12px;display:grid;gap:10px}#controls label{display:flex;gap:7px;align-items:center}#hint{position:absolute;bottom:15px;left:16px;color:#687888;font-size:12px;pointer-events:none}#note{font-size:11px;color:#687888;padding:10px 18px;border-top:1px solid #e4e9ed}
 @media(max-width:700px){#app{grid-template-columns:185px minmax(0,1fr)}header{padding:14px 10px}h1{font-size:17px}.node{padding:10px 5px 10px 15px;font-size:13px}#detail{padding:10px;font-size:12px}#toolbar{top:8px;right:8px;gap:4px}#toolbar button,#advanced summary{padding:7px;font-size:12px}#hint{display:none}}
- .section-title{font-size:12px;font-weight:700;color:#687888;letter-spacing:.06em;padding:8px 10px;margin:0}.layer-section{border-top:1px solid #e4e9ed;margin-top:12px;padding-top:10px}.layer-row{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 24px;font-size:13px;cursor:pointer}.layer-row:hover{background:#f0f5f8}.layer-row input{accent-color:#2878b8}.branch summary.active::after{content:' •';color:#2878b8}.clear-layers{border:1px solid #d4dce3;background:white;border-radius:5px;font-size:12px;padding:6px 9px;margin:4px 10px} </style>
+ .section-title{font-size:12px;font-weight:700;color:#687888;letter-spacing:.06em;padding:8px 10px;margin:0}.layer-section{border-top:1px solid #e4e9ed;margin-top:12px;padding-top:10px}.layer-row{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 24px;font-size:13px;cursor:pointer}.layer-row:hover{background:#f0f5f8}.layer-row input{accent-color:#2878b8}.branch summary.active::after{content:' •';color:#2878b8}.clear-layers{border:1px solid #d4dce3;background:white;border-radius:5px;font-size:12px;padding:6px 9px;margin:4px 10px} #workspace{display:flex;flex-direction:column;min-width:0;min-height:0}#view{flex:1}#plot{flex:none;background:white;border-top:1px solid #d4dce3;padding:8px 16px}#plot svg{display:block;width:100%;height:150px;touch-action:none}#plothead{display:flex;justify-content:space-between;align-items:center;font-size:13px}#plotnote{font-size:11px;color:#687888}#particleControls{position:absolute;bottom:38px;right:16px;background:white;padding:8px;border:1px solid #ccd6df;border-radius:7px;z-index:2;font-size:12px}#particleControls button{margin-right:6px} </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
-<body><main id="app"><aside id="sidebar"><header><h1>霍尔推力器</h1><p>环形通道 · 结构图解</p></header><nav id="tree" aria-label="部件树"></nav><div id="detail" aria-live="polite">选择部件查看说明。</div><div id="note">教学示意 · 非具体型号</div></aside><div id="view"><div id="toolbar"><button id="reset">恢复视角</button><details id="advanced"><summary>显示设置</summary><div id="controls"><label><input id="cut" type="checkbox" checked>剖切</label><button id="front">出口正视</button><button id="side">轴向侧视</button><button id="reverse">反转磁极</button></div></details></div><div id="hint">拖动旋转 · 滚轮或双指缩放 · 点击选择</div></div></main><script type="module">
+<body><main id="app"><aside id="sidebar"><header><h1>霍尔推力器</h1><p>环形通道 · 结构图解</p></header><nav id="tree" aria-label="部件树"></nav><div id="detail" aria-live="polite">选择部件查看说明。</div><div id="note">教学示意 · 非具体型号</div></aside><div id="workspace"><div id="view"><div id="toolbar"><button id="reset">恢复视角</button><details id="advanced"><summary>显示设置</summary><div id="controls"><label><input id="cut" type="checkbox" checked>剖切</label><button id="front">出口正视</button><button id="side">轴向侧视</button><button id="reverse">反转磁极</button></div></details></div><div id="hint">拖动旋转 · 滚轮或双指缩放 · 点击选择</div><div id="particleControls" hidden><button id="pauseParticles">暂停</button><button id="restartParticles">重播</button><span id="particleTime"></span></div></div><section id="plot" hidden><div id="plothead"><strong id="plotTitle"></strong><button id="closePlot">关闭</button></div><svg id="plotSvg" viewBox="0 0 600 150" preserveAspectRatio="none"></svg><div id="plotnote"></div></section></div></main><script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
@@ -166,6 +166,63 @@ physicsLayer('放电电源连接','红线连接阳极与电源正端，蓝线连
  terminal(plus,'#c64b40','+');terminal(minus,'#2867b1','−');
 });
 
+
+ // Local uniform-field electron test particles. SI units, exact velocity rotation
+ // in the E×B frame between Poisson-distributed elastic scattering events.
+ const qe=1.602176634e-19,me=9.1093837e-31,B0=.02,E0=15000,omega=qe*B0/me,vd=E0/B0,dt=2*Math.PI/omega/64,metresPerUnit=.02;
+ const localAngle=5.65,er=new THREE.Vector3(Math.cos(localAngle),Math.sin(localAngle),0),et=new THREE.Vector3(-Math.sin(localAngle),Math.cos(localAngle),0);
+ const origin=er.clone().multiplyScalar(1.85).add(new THREE.Vector3(0,0,.75));
+ const mapLocal=(z,y,r=0)=>origin.clone().addScaledVector(et,y/metresPerUnit).addScaledVector(er,r/metresPerUnit).add(new THREE.Vector3(0,0,z/metresPerUnit));
+ function trajectories(collisions){
+  let seed=12345;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const result=[];for(let n=0;n<12;n++){
+   let z=0,y=0,r=0,vz=0,vy=0,vr=0;const samples=[],events=[];let next=collisions?-Math.log(rand())/8e7:Infinity;
+   function advance(h){const u=vy-vd,w=vz,c=Math.cos(omega*h),s=Math.sin(omega*h);
+    z+=(w*s+u*(1-c))/omega;y+=vd*h+(u*s-w*(1-c))/omega;r+=vr*h;vz=w*c+u*s;vy=vd+u*c-w*s;
+   }
+   for(let k=0;k<=768;k++){const t=k*dt;samples.push(mapLocal(z,y,r));if(k===768)break;let at=t;
+    while(next<=t+dt){advance(next-at);at=next;const speed=Math.hypot(vz,vy,vr),mu=2*rand()-1,phi=2*Math.PI*rand(),perp=speed*Math.sqrt(1-mu*mu);vz=perp*Math.cos(phi);vy=perp*Math.sin(phi);vr=speed*mu;events.push({k:k+1,pos:mapLocal(z,y,r)});next+=-Math.log(rand())/8e7;}
+    advance(t+dt-at);
+   }result.push({samples,events});
+  }return result;
+ }
+ const particleRuns=[];
+ function makeRun(collisions){const group=new THREE.Group();scene.add(group);group.visible=false;const data=trajectories(collisions),color=collisions?0x187e69:0x2867b1;
+ const tracks=data.slice(0,collisions?5:1).map((d,i)=>{const geom=new THREE.BufferGeometry().setFromPoints(d.samples);geom.setDrawRange(0,1);const line=new THREE.Line(geom,new THREE.LineBasicMaterial({color,transparent:true,opacity:i===0?1:.35}));group.add(line);
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),new THREE.MeshBasicMaterial({color}));group.add(ball);
+ const marks=d.events.map(e=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),new THREE.MeshBasicMaterial({color:0xd18a37}));m.position.copy(e.pos);m.visible=false;group.add(m);return {m,k:e.k};});return {d,geom,ball,marks};});
+ const run={group,tracks};particleRuns.push(run);return run;}
+ const freeRun=makeRun(false),scatterRun=makeRun(true);let particleStart=performance.now(),pausedAt=null;
+ const particleControls=document.querySelector('#particleControls'),pauseButton=document.querySelector('#pauseParticles');
+ function syncParticles(){particleControls.hidden=!particleRuns.some(r=>r.group.visible);particleStart=performance.now();pausedAt=null;pauseButton.textContent='暂停';}
+ layerToggle(particleTree,'无碰撞电子轨迹','局部均匀场 E=15 kV/m、B=20 mT，电子初始静止；按解析运动方程计算。蓝色为无碰撞轨迹。局部切平面映射，不是全通道轨迹。',v=>{freeRun.group.visible=v;syncParticles();});
+ layerToggle(particleTree,'含碰撞电子轨迹','相同局部场，泊松碰撞频率 8×10⁷ s⁻¹，弹性各向同性散射保持瞬时速率。绿色为五条示例轨迹，橙点为碰撞位置。非真实氙碰撞截面模型。',v=>{scatterRun.group.visible=v;syncParticles();});
+ pauseButton.onclick=()=>{if(pausedAt===null){pausedAt=performance.now();pauseButton.textContent='继续';}else{particleStart+=performance.now()-pausedAt;pausedAt=null;pauseButton.textContent='暂停';}};
+ document.querySelector('#restartParticles').onclick=syncParticles;
+ function animateParticles(){if(particleControls.hidden)return;const k=Math.min(768,Math.floor(((pausedAt??performance.now())-particleStart)/12000*768));for(const run of particleRuns)if(run.group.visible)for(const t of run.tracks){t.geom.setDrawRange(0,k+1);t.ball.position.copy(t.d.samples[k]);for(const e of t.marks)e.m.visible=e.k<=k;}document.querySelector('#particleTime').textContent=(k*dt*1e9).toFixed(1)+' ns（慢放）';}
+ // Axial qualitative profiles share one normalized axial coordinate and potential derivative.
+ const plot=document.querySelector('#plot'),svg=document.querySelector('#plotSvg'),plotTitle=document.querySelector('#plotTitle'),plotNote=document.querySelector('#plotnote');
+ const chartSection=document.createElement('section');chartSection.className='layer-section';tree.append(chartSection);
+ const chartTitle=document.createElement('h2');chartTitle.className='section-title';chartTitle.textContent='图象';chartSection.append(chartTitle);
+ const chartBranch=document.createElement('details');chartBranch.className='branch';chartBranch.innerHTML='<summary>轴向空间分布</summary>';chartSection.append(chartBranch);
+ const sampleGroup=new THREE.Group();scene.add(sampleGroup);sampleGroup.visible=false;
+ const sampleAngle=5.65,sampleR=1.85,zMin=-1.25,zMax=2.25;
+ const samplePoint=z=>new THREE.Vector3(sampleR*Math.cos(sampleAngle),sampleR*Math.sin(sampleAngle),z);
+ const sampleLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([samplePoint(zMin),samplePoint(zMax)]),new THREE.LineBasicMaterial({color:0x7952a0,depthTest:false,depthWrite:false}));sampleLine.renderOrder=9;sampleGroup.add(sampleLine);
+ const sampleArrow=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),samplePoint(zMax-.25),.35,0x7952a0,.12,.08);sampleGroup.add(sampleArrow);
+ const sampleMarker=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),new THREE.MeshBasicMaterial({color:0x7952a0,depthTest:false,depthWrite:false}));sampleMarker.renderOrder=10;sampleGroup.add(sampleMarker);
+ const sigmoid=z=>1/(1+Math.exp(-(z-.65)/.24));
+ const profiles=[{name:'径向磁感应强度 Bᵣ',color:'#7952a0',f:z=>Math.exp(-Math.pow((z-.9)/.65,2))},{name:'电势 φ',color:'#b78132',f:z=>1-sigmoid(z)},{name:'轴向电场 E_z',color:'#c45b49',f:z=>4*sigmoid(z)*(1-sigmoid(z))}];
+ let activeProfile=null,chartZ=.75;const chartButtons=[];
+ function drawPlot(){if(!activeProfile)return;const {f,color}=activeProfile,X=z=>42+(z-zMin)/(zMax-zMin)*540,Y=v=>115-95*v;const path=Array.from({length:161},(_,i)=>{const z=zMin+(zMax-zMin)*i/160;return (i?'L':'M')+X(z)+' '+Y(f(z));}).join(' ');
+ svg.innerHTML='<path d="M42 10V115H582" fill="none" stroke="#83909b"/><path d="M'+X(1)+' 10V115" stroke="#aab4bd" stroke-dasharray="4 4"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5"/><path d="M'+X(chartZ)+' 10V115" stroke="#7952a0" stroke-dasharray="3 3"/><circle cx="'+X(chartZ)+'" cy="'+Y(f(chartZ))+'" r="4" fill="'+color+'"/><g font-size="11" fill="#526478"><text x="8" y="20">1</text><text x="8" y="115">0</text><text x="42" y="134">阳极</text><text x="'+X(1)+'" y="134" text-anchor="middle">出口</text><text x="582" y="134" text-anchor="end">+z</text></g>';
+ sampleMarker.position.copy(samplePoint(chartZ));plotNote.textContent='归一化定性曲线 · 取样线 r=1.85（模型单位） · 距阳极 '+(chartZ-zMin).toFixed(2)+' 模型单位 · 非场求解结果';}
+ function selectProfile(p){activeProfile=p;plot.hidden=!p;sampleGroup.visible=!!p;chartButtons.forEach(b=>b.el.classList.toggle('selected',b.p===p));chartBranch.querySelector('summary').classList.toggle('active',!!p);if(p){plotTitle.textContent=p.name;drawPlot();}}
+ for(const p of profiles){const b=document.createElement('button');b.className='node';b.textContent=p.name;b.onclick=()=>selectProfile(activeProfile===p?null:p);chartBranch.append(b);chartButtons.push({el:b,p});}
+ document.querySelector('#closePlot').onclick=()=>selectProfile(null);
+ function chartPointer(e){if(!activeProfile)return;const rect=svg.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*600;chartZ=zMin+Math.max(0,Math.min(1,(x-42)/540))*(zMax-zMin);drawPlot();}
+ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);chartPointer(e);});svg.addEventListener('pointermove',chartPointer);
+
 const clearLayers=document.createElement('button');clearLayers.className='clear-layers';clearLayers.textContent='关闭全部图层';clearLayers.onclick=()=>{for(const c of layerControls)c.input.checked=false;for(const c of layerControls)c.sync();};layerSection.append(clearLayers);
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down;
 function pick(e){const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(groups.filter(g=>g.visible&&g!==holes.group),true).find(h=>h.object.isMesh);let obj=hit?.object;while(obj&&!groups.includes(obj))obj=obj.parent;return obj;}
@@ -175,5 +232,5 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse
 renderer.domElement.addEventListener('pointercancel',()=>{down=null;hovered=[];renderSelection();});
 renderer.domElement.addEventListener('pointerleave',()=>{down=null;hovered=[];renderSelection();});
 holes.group.visible=false;field.checked=false;redrawField();renderSelection();
-function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();edgeMaterial.resolution.set(w,h);hiddenEdgeMaterial.resolution.set(w,h)}new ResizeObserver(resize).observe(view);resize();renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,camera)});
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();edgeMaterial.resolution.set(w,h);hiddenEdgeMaterial.resolution.set(w,h)}new ResizeObserver(resize).observe(view);resize();renderer.setAnimationLoop(()=>{orbit.update();animateParticles();renderer.render(scene,camera)});
 </script></body></html>
