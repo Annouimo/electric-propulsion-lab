@@ -24,7 +24,7 @@ const ceramic=part('陶瓷通道壁',0xe8d9bd,'内外两圈陶瓷壁围成环形
 const anode=part('阳极面板与供气孔',0xd9a63c,'通道底部环形导体，连接放电电源正极。');
 const gas=part('环形分配腔',0xc38c50,'环形分配腔及入口，气体沿圆周分配。');
 const inletPart=part('进气管',0xb58b55,'空心进气管与分配腔底板的贯通入口相连。');
-const holes=part('完整气路示意',0x397c42,'绿色透视路径从进气管进入分配腔，沿圆周分布，再经面板小孔进入放电通道；非实际流线或计算结果。');
+const holes=part('完整气路示意',0x397c42,'绿色路径从进气管进入分配腔，沿圆周分布，再经面板小孔进入放电通道；非实际流线或计算结果。');
 const poles=part('内磁极',0x8099b6,'软磁极面；默认励磁方向下为 N 极，反向励磁后为 S 极。');
 const outerPole=part('外磁极',0x8099b6,'软磁极面；默认励磁方向下为 S 极，反向励磁后为 N 极。');
 const coils=part('内励磁线圈',0xb76b42,'从出口沿轴向向内看，默认电流逆时针，产生朝出口的轴向磁动势。绕组为简化示意。');
@@ -118,7 +118,7 @@ function choose(gs,name,description){selected=gs;hovered=[];detail.replaceChildr
 function bindNode(el,gs,name,description){nodes.push({el,groups:gs});el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=gs;renderSelection();}});el.addEventListener('pointerleave',()=>{hovered=[];renderSelection();});el.addEventListener('click',()=>choose(gs,name,description));}
 function branch(name,parts,description){const d=document.createElement('details');d.className='branch';d.open=false;const summary=document.createElement('summary');summary.textContent=name;d.append(summary);const gs=parts.map(p=>p.group);for(const p of parts){const g=p.group,btn=document.createElement('button'),dot=document.createElement('span');btn.className='node';dot.className='dot';dot.style.background='#'+g.userData.color.toString(16).padStart(6,'0');btn.append(dot,g.userData.name);bindNode(btn,[g],g.userData.name,g.userData.description);d.append(btn);}tree.append(d);}
 const partTitle=document.createElement('h2');partTitle.className='section-title';partTitle.textContent='部件结构';tree.append(partTitle);branch('放电系统',[ceramic,cathode],'陶瓷壁围成环形放电通道，阳极和阴极构成放电回路。');
-branch('阳极与供气组件',[anode,gas,inletPart],'集成式阳极：中性气体经空心进气管、环形分配腔和面板贯通孔进入放电通道。绿色路径为定性透视示意。');
+branch('阳极与供气组件',[anode,gas,inletPart],'集成式阳极：中性气体经空心进气管、环形分配腔和面板贯通孔进入放电通道。绿色路径为定性示意。');
 branch('磁路系统',[poles,outerPole,coils,outerCoil,core,outerCore,yoke],'励磁线圈、磁极及磁轭共同建立磁场。');
 const layerSection=document.createElement('section');layerSection.className='layer-section';tree.append(layerSection);
 const layerTitle=document.createElement('h2');layerTitle.className='section-title';layerTitle.textContent='物理图层';layerSection.append(layerTitle);
@@ -131,7 +131,7 @@ function layerToggle(parent,name,description,change,input=document.createElement
  input.onchange=()=>{sync();if(input.checked){detail.replaceChildren();const h=document.createElement('h2'),p=document.createElement('p');h.textContent=name;p.textContent=description;detail.append(h,p);}};layerControls.push({input,sync});return input;
 }
 layerToggle(gasTree,'中性气体路径','绿色路径表示进气、周向分配和喷入通道的净方向。',v=>holes.group.visible=v);
-layerToggle(magTree,'工作磁感线','紫色曲线仅表示出口附近径向磁场。',v=>{if(v&&closed.checked){closed.checked=false;closed.closest('details').querySelector('summary').classList.add('active');}redrawField();},field);
+layerToggle(magTree,'工作磁感线','紫色曲线仅表示出口附近径向磁场。',v=>{if(v&&closed.checked){closed.checked=false;}redrawField();},field);
 layerToggle(magTree,'闭合磁路（透视）','为观察软磁材料内部的磁通路径，此图层特意允许透视。',v=>{if(v)field.checked=false;redrawField();},closed);
 layerToggle(magTree,'线圈电流方向','绕组中的示意电流方向。',v=>currentGroup.visible=v);
 const physicsLayers=[];
@@ -141,7 +141,7 @@ function physicsLayer(name,description,build,parent=physicsTree){
 }
 function teachingArrow(g,from,to,color){const a=new THREE.Vector3(...from),d=new THREE.Vector3(...to).sub(a);const arrow=new THREE.ArrowHelper(d.clone().normalize(),a,d.length(),color,.13,.085);arrow.traverse(o=>{if(o.material){o.material.depthTest=true;o.material.depthWrite=false;o.renderOrder=8;}});g.add(arrow);}
 function teachingLine(g,points,color){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color,depthTest:true,depthWrite:false,transparent:true,opacity:.85}));l.renderOrder=7;g.add(l);}
-physicsLayer('放电与羽流等离子体','淡紫色区域表示通道内及出口外存在电子和离子；不是实体，也不是密度计算结果。外部等离子体不等于阴极电势。',g=>{
+physicsLayer('放电与羽流等离子体','淡紫色云雾表示通道内及出口外存在电子和离子；不是实体，也不是密度计算结果。外部等离子体不等于阴极电势。',g=>{
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d');const grad=ctx.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,'rgba(160,132,195,.8)');grad.addColorStop(.45,'rgba(160,132,195,.3)');grad.addColorStop(1,'rgba(160,132,195,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
  const positions=[];let seed=19;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
  for(let i=0;i<6500;i++){const a=rand()*Math.PI*2,z=-1.2+rand()*3.7;if(z<1&&a<Math.PI/2)continue;const spread=Math.max(0,z-1)*.35,r=1.85+(rand()-.5)*(.94+spread*2);positions.push(r*Math.cos(a),r*Math.sin(a),z);}
