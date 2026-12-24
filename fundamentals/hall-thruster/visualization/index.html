@@ -169,37 +169,47 @@ physicsLayer('放电电源连接','红线连接阳极与电源正端，蓝线连
 
  // Local uniform-field electron test particles. SI units, exact velocity rotation
  // in the E×B frame between Poisson-distributed elastic scattering events.
- const qe=1.602176634e-19,me=9.1093837e-31,B0=.02,E0=15000,omega=qe*B0/me,vd=E0/B0,dt=2*Math.PI/omega/64,metresPerUnit=.02;
- const localAngle=5.65,er=new THREE.Vector3(Math.cos(localAngle),Math.sin(localAngle),0),et=new THREE.Vector3(-Math.sin(localAngle),Math.cos(localAngle),0);
- const origin=er.clone().multiplyScalar(1.85).add(new THREE.Vector3(0,0,.75));
- const mapLocal=(z,y,r=0)=>origin.clone().addScaledVector(et,y/metresPerUnit).addScaledVector(er,r/metresPerUnit).add(new THREE.Vector3(0,0,z/metresPerUnit));
- function trajectories(collisions){
-  let seed=12345;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-  const result=[];for(let n=0;n<12;n++){
-   let z=0,y=0,r=0,vz=0,vy=0,vr=0;const samples=[],events=[];let next=collisions?-Math.log(rand())/8e7:Infinity;
-   function advance(h){const u=vy-vd,w=vz,c=Math.cos(omega*h),s=Math.sin(omega*h);
-    z+=(w*s+u*(1-c))/omega;y+=vd*h+(u*s-w*(1-c))/omega;r+=vr*h;vz=w*c+u*s;vy=vd+u*c-w*s;
-   }
-   for(let k=0;k<=768;k++){const t=k*dt;samples.push(mapLocal(z,y,r));if(k===768)break;let at=t;
-    while(next<=t+dt){advance(next-at);at=next;const speed=Math.hypot(vz,vy,vr),mu=2*rand()-1,phi=2*Math.PI*rand(),perp=speed*Math.sqrt(1-mu*mu);vz=perp*Math.cos(phi);vy=perp*Math.sin(phi);vr=speed*mu;events.push({k:k+1,pos:mapLocal(z,y,r)});next+=-Math.log(rand())/8e7;}
-    advance(t+dt-at);
-   }result.push({samples,events});
-  }return result;
- }
- const particleRuns=[];
- function makeRun(collisions){const group=new THREE.Group();scene.add(group);group.visible=false;const data=trajectories(collisions),color=collisions?0x187e69:0x2867b1;
- const tracks=data.slice(0,collisions?5:1).map((d,i)=>{const geom=new THREE.BufferGeometry().setFromPoints(d.samples);geom.setDrawRange(0,1);const line=new THREE.Line(geom,new THREE.LineBasicMaterial({color,transparent:true,opacity:i===0?1:.35}));group.add(line);
- const ball=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),new THREE.MeshBasicMaterial({color}));group.add(ball);
- const marks=d.events.map(e=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),new THREE.MeshBasicMaterial({color:0xd18a37}));m.position.copy(e.pos);m.visible=false;group.add(m);return {m,k:e.k};});return {d,geom,ball,marks};});
- const run={group,tracks};particleRuns.push(run);return run;}
- const freeRun=makeRun(false),scatterRun=makeRun(true);let particleStart=performance.now(),pausedAt=null;
+ const qe=1.602176634e-19,me=9.1093837e-31,B0=.02,E0=15000,omega=qe*B0/me,vd=E0/B0,dt=2*Math.PI/omega/128,metresPerUnit=.02;
+ const localAngle=.65,er=new THREE.Vector3(Math.cos(localAngle),Math.sin(localAngle),0),et=new THREE.Vector3(-Math.sin(localAngle),Math.cos(localAngle),0),ez=new THREE.Vector3(0,0,1);
+ const origin=er.clone().multiplyScalar(1.85).addScaledVector(ez,.75);
+ const mapLocal=(z,y,r=0)=>origin.clone().addScaledVector(et,y/metresPerUnit).addScaledVector(er,r/metresPerUnit).addScaledVector(ez,z/metresPerUnit);
+ const N=384,hit=160;
+ function trajectory(mode){
+ let z=0,y=0,vz=0,vy=0,seed=12345;const samples=[],events=[];
+ const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
+ let next=-Math.log(rand())/8e7;
+ function scatter(k,angle){const before=[vz,vy],speed=Math.hypot(vz,vy);vz=speed*Math.cos(angle);vy=speed*Math.sin(angle);events.push({k,pos:mapLocal(z,y),before,after:[vz,vy],centres:[mapLocal(z+(before[1]-vd)/omega,y-before[0]/omega),mapLocal(z+(vy-vd)/omega,y-vz/omega)]});}
+ function advance(h){const u=vy-vd,w=vz,c=Math.cos(omega*h),s=Math.sin(omega*h);z+=(w*s+u*(1-c))/omega;y+=vd*h+(u*s-w*(1-c))/omega;vz=w*c+u*s;vy=vd+u*c-w*s;}
+ for(let k=0;k<=N;k++){if(mode==='single'&&k===hit)scatter(k,-Math.PI/3);samples.push(mapLocal(z,y));if(k===N)break;let t=k*dt;if(mode==='random')while(next<=(k+1)*dt){advance(next-t);t=next;scatter(k+1,rand()*2*Math.PI);next+=-Math.log(rand())/8e7;}advance((k+1)*dt-t);}
+ return {samples,events};}
+ const particleRuns=[];const localGroup=new THREE.Group();scene.add(localGroup);localGroup.visible=false;
+ function tubePath(points,color,radius){return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),Math.max(16,points.length*2),radius,6,false),new THREE.MeshBasicMaterial({color}));}
+ function label3d(text,color,pos){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.font='bold 44px sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(text,256,75);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sprite.position.copy(pos);sprite.scale.set(.22,.055,1);localGroup.add(sprite);}
+ function vector(g,pos,vec,color,length){const d=vec.clone().normalize();const a=new THREE.ArrowHelper(d,pos,length,color,.018,.012);g.add(a);}
+ vector(localGroup,origin.clone().addScaledVector(ez,-.09),ez,0xd17822,.12);label3d('E → 出口','#b36b21',origin.clone().addScaledVector(ez,.065));
+ vector(localGroup,origin,er,0x7952a0,.1);label3d('B 径向','#7952a0',origin.clone().addScaledVector(er,.13));
+ function makeRun(mode,color){const group=new THREE.Group();scene.add(group);group.visible=false;const d=trajectory(mode);
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(d.samples),new THREE.LineBasicMaterial({color}));group.add(line);line.geometry.setDrawRange(0,1);
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(.007,16,12),new THREE.MeshBasicMaterial({color}));group.add(ball);
+ const trail=tubePath(d.samples,color,.002);trail.visible=false;group.add(trail);
+ const marks=d.events.map(e=>{const marker=new THREE.Group();group.add(marker);marker.visible=false;const dot=new THREE.Mesh(new THREE.SphereGeometry(.005,12,8),new THREE.MeshBasicMaterial({color:0xd18a37}));dot.position.copy(e.pos);marker.add(dot);
+ if(mode==='single'){for(const [v,c] of [[e.before,0x2867b1],[e.after,0x187e69]])vector(marker,e.pos,ez.clone().multiplyScalar(v[0]).addScaledVector(et,v[1]),c,.075);for(const [i,p] of e.centres.entries()){const m=new THREE.Mesh(new THREE.SphereGeometry(.004,12,8),new THREE.MeshBasicMaterial({color:i?0x187e69:0x2867b1}));m.position.copy(p);marker.add(m);marker.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([e.pos,p]),new THREE.LineBasicMaterial({color:i?0x187e69:0x2867b1})));}}
+ return {marker,k:e.k};});const run={group,d,line,ball,trail,marks,mode};particleRuns.push(run);return run;}
+ const freeRun=makeRun('free',0x2867b1),singleRun=makeRun('single',0x187e69),scatterRun=makeRun('random',0x187e69);
+ let particleStart=performance.now(),pausedAt=null,autoPaused=false,savedView=null;
  const particleControls=document.querySelector('#particleControls'),pauseButton=document.querySelector('#pauseParticles');
- function syncParticles(){particleControls.hidden=!particleRuns.some(r=>r.group.visible);particleStart=performance.now();pausedAt=null;pauseButton.textContent='暂停';}
- layerToggle(particleTree,'无碰撞电子轨迹','局部均匀场 E=15 kV/m、B=20 mT，电子初始静止；按解析运动方程计算。蓝色为无碰撞轨迹。局部切平面映射，不是全通道轨迹。',v=>{freeRun.group.visible=v;syncParticles();});
- layerToggle(particleTree,'含碰撞电子轨迹','相同局部场，泊松碰撞频率 8×10⁷ s⁻¹，弹性各向同性散射保持瞬时速率。绿色为五条示例轨迹，橙点为碰撞位置。非真实氙碰撞截面模型。',v=>{scatterRun.group.visible=v;syncParticles();});
+ function syncParticles(){const active=particleRuns.some(r=>r.group.visible);particleControls.hidden=!active;localGroup.visible=active;
+ if(active&&!savedView){savedView={position:camera.position.clone(),target:orbit.target.clone(),near:camera.near,visibility:scene.children.filter(g=>g!==localGroup&&!particleRuns.some(r=>r.group===g)&&!g.isLight).map(g=>[g,g.visible])};for(const [g] of savedView.visibility)g.visible=false;camera.near=.001;camera.updateProjectionMatrix();orbit.target.copy(origin).addScaledVector(et,.1);camera.position.copy(orbit.target).addScaledVector(er,.85).addScaledVector(ez,.10);orbit.update();for(const g of groups)if(g!==holes.group)g.visible=false;}
+ if(!active&&savedView){camera.position.copy(savedView.position);orbit.target.copy(savedView.target);camera.near=savedView.near;camera.updateProjectionMatrix();for(const [g,v] of savedView.visibility)g.visible=v;savedView=null;orbit.update();}
+ particleStart=performance.now();pausedAt=null;autoPaused=false;pauseButton.textContent='暂停';}
+ layerToggle(particleTree,'无碰撞电子轨迹','局部放大：均匀正交场，蓝色轨迹。仅三次回旋，不代表整个环形通道。',v=>{freeRun.group.visible=v;syncParticles();});
+ layerToggle(particleTree,'单次弹性散射','局部二维散射示例：橙点为碰撞位置，蓝/绿箭头为碰撞前/后速度方向，蓝/绿小点为瞬时回旋中心。碰撞时自动暂停；箭头等长表示速率不变。',v=>{singleRun.group.visible=v;syncParticles();});
+ layerToggle(particleTree,'多次随机碰撞','局部二维随机散射示例，碰撞频率 8×10⁷ s⁻¹；单条轨迹不代表统计净输运。',v=>{scatterRun.group.visible=v;syncParticles();});
  pauseButton.onclick=()=>{if(pausedAt===null){pausedAt=performance.now();pauseButton.textContent='继续';}else{particleStart+=performance.now()-pausedAt;pausedAt=null;pauseButton.textContent='暂停';}};
  document.querySelector('#restartParticles').onclick=syncParticles;
- function animateParticles(){if(particleControls.hidden)return;const k=Math.min(768,Math.floor(((pausedAt??performance.now())-particleStart)/12000*768));for(const run of particleRuns)if(run.group.visible)for(const t of run.tracks){t.geom.setDrawRange(0,k+1);t.ball.position.copy(t.d.samples[k]);for(const e of t.marks)e.m.visible=e.k<=k;}document.querySelector('#particleTime').textContent=(k*dt*1e9).toFixed(1)+' ns（慢放）';}
+ function animateParticles(){if(particleControls.hidden)return;let k=Math.min(N,Math.max(0,Math.floor(((pausedAt??performance.now())-particleStart)/12000*N)));if(singleRun.group.visible&&!autoPaused&&k>=hit){k=hit;pausedAt=particleStart+12000*hit/N;autoPaused=true;pauseButton.textContent='继续';}
+ for(const run of particleRuns)if(run.group.visible){run.line.geometry.setDrawRange(0,k+1);run.ball.position.copy(run.d.samples[k]);run.trail.visible=k===N;for(const e of run.marks)e.marker.visible=e.k<=k;}
+ document.querySelector('#particleTime').textContent=(k*dt*1e9).toFixed(2)+' ns · 局部均匀场';}
  // Axial qualitative profiles share one normalized axial coordinate and potential derivative.
  const plot=document.querySelector('#plot'),svg=document.querySelector('#plotSvg'),plotTitle=document.querySelector('#plotTitle'),plotNote=document.querySelector('#plotnote');
  const chartSection=document.createElement('section');chartSection.className='layer-section';tree.append(chartSection);
@@ -223,7 +233,7 @@ physicsLayer('放电电源连接','红线连接阳极与电源正端，蓝线连
  function chartPointer(e){if(!activeProfile)return;const rect=svg.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*600;chartZ=zMin+Math.max(0,Math.min(1,(x-42)/540))*(zMax-zMin);drawPlot();}
  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);chartPointer(e);});svg.addEventListener('pointermove',chartPointer);
 
-const clearLayers=document.createElement('button');clearLayers.className='clear-layers';clearLayers.textContent='关闭全部图层';clearLayers.onclick=()=>{for(const c of layerControls)c.input.checked=false;for(const c of layerControls)c.sync();};layerSection.append(clearLayers);
+const clearLayers=document.createElement('button');clearLayers.className='clear-layers';clearLayers.textContent='关闭全部图层';clearLayers.onclick=()=>{for(const c of layerControls)c.input.checked=false;for(const c of [...layerControls].reverse())c.sync();};layerSection.append(clearLayers);
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down;
 function pick(e){const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(groups.filter(g=>g.visible&&g!==holes.group),true).find(h=>h.object.isMesh);let obj=hit?.object;while(obj&&!groups.includes(obj))obj=obj.parent;return obj;}
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
