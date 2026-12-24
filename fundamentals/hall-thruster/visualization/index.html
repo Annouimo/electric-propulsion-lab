@@ -25,8 +25,10 @@ const anode=part('阳极面板与供气孔',0xd9a63c,'通道底部环形导体�
 const gas=part('环形分配腔',0xc38c50,'环形分配腔及入口，气体沿圆周分配。');
 const inletPart=part('进气管',0xb58b55,'空心进气管与分配腔底板的贯通入口相连。');
 const holes=part('完整气路示意',0x397c42,'绿色透视路径从进气管进入分配腔，沿圆周分布，再经面板小孔进入放电通道；非实际流线或计算结果。');
-const poles=part('内外磁极',0x8099b6,'位于出口附近，构成磁路的极面，使通道附近形成主要径向磁场。');
-const coils=part('励磁线圈',0xb76b42,'内外励磁线圈提供磁动势；这里只表示线圈包络，不表示实际绕组。');
+const poles=part('内磁极',0x8099b6,'软磁极面；默认励磁方向下为 N 极，反向励磁后为 S 极。');
+const outerPole=part('外磁极',0x8099b6,'软磁极面；默认励磁方向下为 S 极，反向励磁后为 N 极。');
+const coils=part('内励磁线圈',0xb76b42,'从出口沿轴向向内看，默认电流逆时针，产生朝出口的轴向磁动势。绕组为简化示意。');
+const outerCoil=part('外励磁线圈',0xb76b42,'从出口沿轴向向内看，默认电流顺时针，产生朝底部的轴向磁动势。绕组为简化示意。');
 const yoke=part('磁轭 / 磁芯',0x526478,'连接内外磁路，为磁通提供回路。');
 const cathode=part('外置阴极',0x8c8b80,'在出口外侧发射电子，为放电及离子束中和提供电子。');
 const rings=[];
@@ -60,8 +62,14 @@ const flowLines=[];
 for(const sign of [-1,1]){const points=[];for(let i=0;i<=96;i++){const a=inletAngle+sign*Math.PI*i/96;points.push(new THREE.Vector3(1.85*Math.cos(a),1.85*Math.sin(a),-1.52));}const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x397c42,depthTest:false,transparent:true,opacity:.75}));line.renderOrder=5;holes.group.add(line);flowLines.push(line);for(let i=12;i<96;i+=16){const dir=points[i+1].clone().sub(points[i]).normalize();const arrow=new THREE.ArrowHelper(dir,points[i],.22,0x397c42,.09,.05);arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=5;}});holes.group.add(arrow);}}
 feed.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=5;}});
 for(const {arrow} of holeObjects)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=5;}});
-const inner=ring(poles,0,1.12,.65,1.05),outer=ring(poles,2.58,3.25,.65,1.05);inner.material=poles.material.clone();outer.material=poles.material.clone();
-ring(coils,.48,1.02,-1.12,.45);ring(coils,2.73,3.13,-1.12,.45);
+const inner=ring(poles,0,1.12,.65,1.05),outer=ring(outerPole,2.58,3.25,.65,1.05);inner.material=poles.material.clone();outer.material=outerPole.material.clone();
+const windings=[];
+function winding(part,r,wire,layers){for(let j=0;j<layers;j++){for(let i=0;i<15;i++){const z=-1.07+i*.105;const mesh=new THREE.Mesh(new THREE.TorusGeometry(r+j*wire*2,wire,8,96,Math.PI*1.5),part.material);mesh.rotation.z=Math.PI/2;mesh.position.z=z;part.group.add(mesh);windings.push({mesh,r:r+j*wire*2,wire});}}}
+winding(coils,.54,.047,5);winding(outerCoil,2.79,.047,4);
+const currentGroup=new THREE.Group();scene.add(currentGroup);currentGroup.visible=false;
+const currentMat=new THREE.LineBasicMaterial({color:0xb14b16,depthTest:false,depthWrite:false});
+function currentArrows(){currentGroup.clear();for(const [r,sign] of [[.94,1],[3.12,-1]]){const dir=sign*(reversed?-1:1),z=.48;const points=[];for(let i=0;i<=90;i++){const a=Math.PI/2+i*Math.PI*1.5/90;points.push(new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z));}const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),currentMat);line.renderOrder=6;currentGroup.add(line);for(const a of [2.1,3.5,5.2]){const arrow=new THREE.ArrowHelper(new THREE.Vector3(-Math.sin(a)*dir,Math.cos(a)*dir,0),new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z),.27,0xb14b16,.12,.09);arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=7;}});currentGroup.add(arrow);}}}
+
 ring(yoke,0,.48,-1.65,.65);ring(yoke,3.13,3.35,-1.65,.65);function rearPlate(cut){const start=cut?Math.PI/2:0,end=2*Math.PI,shape=new THREE.Shape();if(cut){shape.moveTo(0,0);shape.lineTo(0,3.35);shape.absarc(0,0,3.35,start,end,false);shape.lineTo(0,0);}else shape.absarc(0,0,3.35,0,end,false);const clearance=new THREE.Path();clearance.absarc(ix,iy,.15,0,end,true);shape.holes.push(clearance);const g=new THREE.ExtrudeGeometry(shape,{depth:.20,bevelEnabled:false,curveSegments:48});g.translate(0,0,-2.15);return g;}
 const rear=new THREE.Mesh(rearPlate(true),yoke.material);yoke.group.add(rear);ring(yoke,0,.48,-1.95,-1.65);ring(yoke,3.13,3.35,-1.95,-1.65);
 const tube=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,1.15,32),cathode.material);tube.rotation.x=Math.PI/2;tube.position.set(3.55,0,.65);cathode.group.add(tube);
@@ -69,10 +77,10 @@ const tip=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,24),cathode.mater
 const axis=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1.15),1.6,0x7952a0,.25,.13);scene.add(axis);
 const fieldGroup=new THREE.Group();scene.add(fieldGroup);let reversed=false;
 const field=document.querySelector('#field'),closed=document.querySelector('#closed'),cut=document.querySelector('#cut');
-function redrawField(){for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{if(o.type!=="ArrowHelper")v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;(materials.get(inner)?.material||inner.material).color.set(field.checked?(reversed?0x555da5:0xcf5656):0x8099b6);(materials.get(outer)?.material||outer.material).color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
-for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;if(cut.checked&&a<Math.PI/2)continue;const v=(r,z)=>new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z);const pts=closed.checked?[v(.24,-2.05),v(.24,.85),v(1.12,.85),v(2.58,.85),v(3.23,.85),v(3.23,-2.05),v(.24,-2.05)]:[v(1.12,.85),v(2.58,.85)];if(reversed)pts.reverse();const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7952a0,depthTest:!closed.checked}));line.renderOrder=3;fieldGroup.add(line);for(let j=0;j<pts.length-1;j++){const d=pts[j+1].clone().sub(pts[j]);const len=d.length();if(len<.3)continue;const arrow=new THREE.ArrowHelper(d.normalize(),pts[j].clone().lerp(pts[j+1],.42),Math.min(.3,len*.4),0x7952a0,.12,.08);if(closed.checked)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=4}});fieldGroup.add(arrow)}}
-document.querySelector('#reverse').textContent=reversed?'内 S / 外 N · 反转':'内 N / 外 S · 反转';}
-function applyCut(){rear.geometry.dispose();rear.geometry=rearPlate(cut.checked);floor.geometry.dispose();floor.geometry=plenumFloor(cut.checked);anodeMesh.geometry.dispose();anodeMesh.geometry=perforatedAnode(cut.checked);for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,cut.checked)}for(const {m,arrow,a} of holeObjects)m.visible=arrow.visible=!cut.checked||a>=Math.PI/2;redrawField()}
+function redrawField(){currentArrows();for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{if(o.type!=="ArrowHelper")v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;(materials.get(inner)?.material||inner.material).color.set(field.checked?(reversed?0x555da5:0xcf5656):0x8099b6);(materials.get(outer)?.material||outer.material).color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
+for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;if(cut.checked&&a<Math.PI/2)continue;const v=(r,z)=>new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z);const pts=closed.checked?[v(.24,-2.05),v(.24,.60),v(.55,.85),v(1.12,.85),v(1.55,.96),v(2.12,.96),v(2.58,.85),v(3.23,.85),v(3.23,-1.85),v(3.05,-2.05),v(.24,-2.05)]:[v(1.12,.85),v(1.55,.96),v(2.12,.96),v(2.58,.85)];if(reversed)pts.reverse();const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7952a0,depthTest:!closed.checked}));line.renderOrder=3;fieldGroup.add(line);for(let j=0;j<pts.length-1;j++){const d=pts[j+1].clone().sub(pts[j]);const len=d.length();if(len<.3)continue;const arrow=new THREE.ArrowHelper(d.normalize(),pts[j].clone().lerp(pts[j+1],.42),Math.min(.3,len*.4),0x7952a0,.12,.08);if(closed.checked)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=4}});fieldGroup.add(arrow)}}
+document.querySelector('#reverse').textContent=reversed?'内 S / 外 N · 反转电流':'内 N / 外 S · 反转电流';}
+function applyCut(){for(const {mesh,r,wire} of windings){mesh.geometry.dispose();mesh.geometry=new THREE.TorusGeometry(r,wire,8,96,cut.checked?Math.PI*1.5:Math.PI*2);mesh.rotation.z=cut.checked?Math.PI/2:0;}rear.geometry.dispose();rear.geometry=rearPlate(cut.checked);floor.geometry.dispose();floor.geometry=plenumFloor(cut.checked);anodeMesh.geometry.dispose();anodeMesh.geometry=perforatedAnode(cut.checked);for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,cut.checked)}for(const {m,arrow,a} of holeObjects)m.visible=arrow.visible=!cut.checked||a>=Math.PI/2;redrawField()}
 cut.onchange=()=>{clearOverlay();applyCut();renderSelection();};field.onchange=closed.onchange=redrawField;document.querySelector('#reverse').onclick=()=>{reversed=!reversed;field.checked=true;redrawField()};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,.001,13);orbit.target.set(0,0,0);orbit.update()};
 document.querySelector('#side').onclick=()=>{camera.position.set(13,0,0);orbit.target.set(0,0,0);orbit.update()};
@@ -109,8 +117,10 @@ function bindNode(el,gs,name,description){nodes.push({el,groups:gs});el.addEvent
 function branch(name,parts,description){const d=document.createElement('details');d.className='branch';d.open=true;const summary=document.createElement('summary');summary.textContent=name;d.append(summary);const gs=parts.map(p=>p.group);bindNode(summary,gs,name,description);for(const p of parts){const g=p.group,btn=document.createElement('button'),dot=document.createElement('span');btn.className='node';dot.className='dot';dot.style.background='#'+g.userData.color.toString(16).padStart(6,'0');btn.append(dot,g.userData.name);bindNode(btn,[g],g.userData.name,g.userData.description);d.append(btn);}tree.append(d);}
 branch('放电系统',[ceramic,cathode],'陶瓷壁围成环形放电通道，阳极和阴极构成放电回路。');
 branch('阳极与供气组件',[anode,gas,inletPart,holes],'集成式阳极：中性气体经空心进气管、环形分配腔和面板贯通孔进入放电通道。绿色路径为定性透视示意。');
-branch('磁路系统',[poles,coils,yoke],'励磁线圈、磁极及磁轭共同建立磁场。');
+branch('磁路系统',[poles,outerPole,coils,outerCoil,yoke],'励磁线圈、磁极及磁轭共同建立磁场。');
 const fieldNode=document.createElement('button');fieldNode.className='node';fieldNode.textContent='显示磁感线';fieldNode.onclick=()=>{field.checked=!field.checked;redrawField();};tree.append(fieldNode);
+const currentNode=document.createElement('button');currentNode.className='node';currentNode.textContent='显示线圈电流方向';currentNode.onclick=()=>{currentGroup.visible=!currentGroup.visible;currentNode.textContent=currentGroup.visible?'隐藏线圈电流方向':'显示线圈电流方向';};tree.append(currentNode);
+const loopNode=document.createElement('button');loopNode.className='node';loopNode.textContent='显示闭合磁路';loopNode.onclick=()=>{closed.checked=!closed.checked;field.checked=closed.checked;redrawField();loopNode.textContent=closed.checked?'隐藏闭合磁路':'显示闭合磁路';};tree.append(loopNode);
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down;
 function pick(e){const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(groups.filter(g=>g.visible),true).find(h=>h.object.isMesh);let obj=hit?.object;while(obj&&!groups.includes(obj))obj=obj.parent;return obj;}
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
