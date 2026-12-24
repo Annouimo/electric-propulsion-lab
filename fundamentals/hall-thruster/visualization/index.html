@@ -21,9 +21,10 @@ scene.add(new THREE.HemisphereLight(0xffffff,0xaeb9c4,1.65));const light=new THR
 const groups=[],detail=document.querySelector('#detail');
 function part(name,color,description){const group=new THREE.Group();scene.add(group);group.userData={name,description,color};groups.push(group);return {group,material:new THREE.MeshStandardMaterial({color,roughness:.65,metalness:.15})}}
 const ceramic=part('陶瓷通道壁',0xe8d9bd,'内外两圈陶瓷壁围成环形放电通道，通道前端开放。');
-const anode=part('阳极',0xd9a63c,'通道底部环形导体，连接放电电源正极。');
-const gas=part('供气分配腔',0xc38c50,'环形分配腔及入口，气体沿圆周分配。');
-const holes=part('供气孔与流向',0x397c42,'贯通孔连接分配腔与通道，绿色箭头表示中性气体流向，孔数和尺寸仅为示意。');
+const anode=part('阳极面板与供气孔',0xd9a63c,'通道底部环形导体，连接放电电源正极。');
+const gas=part('环形分配腔',0xc38c50,'环形分配腔及入口，气体沿圆周分配。');
+const inletPart=part('进气管',0xb58b55,'空心进气管与分配腔底板的贯通入口相连。');
+const holes=part('完整气路示意',0x397c42,'绿色透视路径从进气管进入分配腔，沿圆周分布，再经面板小孔进入放电通道；非实际流线或计算结果。');
 const poles=part('内外磁极',0x8099b6,'位于出口附近，构成磁路的极面，使通道附近形成主要径向磁场。');
 const coils=part('励磁线圈',0xb76b42,'内外励磁线圈提供磁动势；这里只表示线圈包络，不表示实际绕组。');
 const yoke=part('磁轭 / 磁芯',0x526478,'连接内外磁路，为磁通提供回路。');
@@ -41,13 +42,28 @@ function perforatedAnode(cut){
  const g=new THREE.ExtrudeGeometry(shape,{depth:.15,bevelEnabled:false,curveSegments:48});g.translate(0,0,-1.4);return g;
 }
 const anodeMesh=new THREE.Mesh(perforatedAnode(true),anode.material);anode.group.add(anodeMesh);
-ring(gas,1.35,1.44,-1.65,-1.4);ring(gas,2.26,2.35,-1.65,-1.4);ring(gas,1.35,2.35,-1.70,-1.65);
+ring(gas,1.35,1.44,-1.65,-1.4);ring(gas,2.26,2.35,-1.65,-1.4);function plenumFloor(cut){
+ const start=cut?Math.PI/2:0,end=2*Math.PI,shape=new THREE.Shape();
+ if(cut){shape.absarc(0,0,2.35,start,end,false);shape.lineTo(1.35,0);shape.absarc(0,0,1.35,end,start,true);shape.closePath();}
+ else{shape.absarc(0,0,2.35,0,end,false);const center=new THREE.Path();center.absarc(0,0,1.35,0,end,true);shape.holes.push(center);}
+ const a=5*Math.PI/4,hole=new THREE.Path();hole.absarc(1.85*Math.cos(a),1.85*Math.sin(a),.075,0,end,true);shape.holes.push(hole);
+ const g=new THREE.ExtrudeGeometry(shape,{depth:.05,bevelEnabled:false,curveSegments:48});g.translate(0,0,-1.70);return g;
+}
+const floor=new THREE.Mesh(plenumFloor(true),gas.material);gas.group.add(floor);
 const holeObjects=[];
 for(let i=0;i<32;i++){const a=(i+.5)*Math.PI/16,r=1.85;const pos=new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),-1.24);const m=new THREE.Object3D();m.position.copy(pos);holes.group.add(m);const arrow=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),pos,.42,0x397c42,.12,.07);holes.group.add(arrow);holeObjects.push({m,arrow,a});}
-const inlet=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.38,16),gas.material);inlet.rotation.x=Math.PI/2;inlet.position.set(1.85,0,-1.89);gas.group.add(inlet);
+const inletAngle=5*Math.PI/4,ix=1.85*Math.cos(inletAngle),iy=1.85*Math.sin(inletAngle);
+const inletShape=new THREE.Shape();inletShape.absarc(0,0,.12,0,2*Math.PI,false);const bore=new THREE.Path();bore.absarc(0,0,.075,0,2*Math.PI,true);inletShape.holes.push(bore);
+const inlet=new THREE.Mesh(new THREE.ExtrudeGeometry(inletShape,{depth:.60,bevelEnabled:false,curveSegments:32}),inletPart.material);inlet.position.set(ix,iy,-2.30);inletPart.group.add(inlet);
+const feed=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(ix,iy,-2.38),.86,0x397c42,.09,.06);holes.group.add(feed);
+const flowLines=[];
+for(const sign of [-1,1]){const points=[];for(let i=0;i<=96;i++){const a=inletAngle+sign*Math.PI*i/96;points.push(new THREE.Vector3(1.85*Math.cos(a),1.85*Math.sin(a),-1.52));}const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x397c42,depthTest:false,transparent:true,opacity:.75}));line.renderOrder=5;holes.group.add(line);flowLines.push(line);for(let i=12;i<96;i+=16){const dir=points[i+1].clone().sub(points[i]).normalize();const arrow=new THREE.ArrowHelper(dir,points[i],.22,0x397c42,.09,.05);arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=5;}});holes.group.add(arrow);}}
+feed.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=5;}});
+for(const {arrow} of holeObjects)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=5;}});
 const inner=ring(poles,0,1.12,.65,1.05),outer=ring(poles,2.58,3.25,.65,1.05);inner.material=poles.material.clone();outer.material=poles.material.clone();
 ring(coils,.48,1.02,-1.12,.45);ring(coils,2.73,3.13,-1.12,.45);
-ring(yoke,0,.48,-1.65,.65);ring(yoke,3.13,3.35,-1.65,.65);ring(yoke,0,3.35,-2.15,-1.95);ring(yoke,0,.48,-1.95,-1.65);ring(yoke,3.13,3.35,-1.95,-1.65);
+ring(yoke,0,.48,-1.65,.65);ring(yoke,3.13,3.35,-1.65,.65);function rearPlate(cut){const start=cut?Math.PI/2:0,end=2*Math.PI,shape=new THREE.Shape();if(cut){shape.moveTo(0,0);shape.lineTo(0,3.35);shape.absarc(0,0,3.35,start,end,false);shape.lineTo(0,0);}else shape.absarc(0,0,3.35,0,end,false);const clearance=new THREE.Path();clearance.absarc(ix,iy,.15,0,end,true);shape.holes.push(clearance);const g=new THREE.ExtrudeGeometry(shape,{depth:.20,bevelEnabled:false,curveSegments:48});g.translate(0,0,-2.15);return g;}
+const rear=new THREE.Mesh(rearPlate(true),yoke.material);yoke.group.add(rear);ring(yoke,0,.48,-1.95,-1.65);ring(yoke,3.13,3.35,-1.95,-1.65);
 const tube=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,1.15,32),cathode.material);tube.rotation.x=Math.PI/2;tube.position.set(3.55,0,.65);cathode.group.add(tube);
 const tip=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,24),cathode.material);tip.rotation.x=Math.PI/2;tip.position.set(3.55,0,1.3);cathode.group.add(tip);
 const axis=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1.15),1.6,0x7952a0,.25,.13);scene.add(axis);
@@ -56,7 +72,7 @@ const field=document.querySelector('#field'),closed=document.querySelector('#clo
 function redrawField(){for(const o of [...fieldGroup.children]){fieldGroup.remove(o);o.traverse(v=>{if(o.type!=="ArrowHelper")v.geometry?.dispose();v.material?.dispose()})}fieldGroup.visible=field.checked;(materials.get(inner)?.material||inner.material).color.set(field.checked?(reversed?0x555da5:0xcf5656):0x8099b6);(materials.get(outer)?.material||outer.material).color.set(field.checked?(reversed?0xcf5656:0x527fc4):0x8099b6);
 for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;if(cut.checked&&a<Math.PI/2)continue;const v=(r,z)=>new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),z);const pts=closed.checked?[v(.24,-2.05),v(.24,.85),v(1.12,.85),v(2.58,.85),v(3.23,.85),v(3.23,-2.05),v(.24,-2.05)]:[v(1.12,.85),v(2.58,.85)];if(reversed)pts.reverse();const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7952a0,depthTest:!closed.checked}));line.renderOrder=3;fieldGroup.add(line);for(let j=0;j<pts.length-1;j++){const d=pts[j+1].clone().sub(pts[j]);const len=d.length();if(len<.3)continue;const arrow=new THREE.ArrowHelper(d.normalize(),pts[j].clone().lerp(pts[j+1],.42),Math.min(.3,len*.4),0x7952a0,.12,.08);if(closed.checked)arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=4}});fieldGroup.add(arrow)}}
 document.querySelector('#reverse').textContent=reversed?'内 S / 外 N · 反转':'内 N / 外 S · 反转';}
-function applyCut(){anodeMesh.geometry.dispose();anodeMesh.geometry=perforatedAnode(cut.checked);for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,cut.checked)}for(const {m,arrow,a} of holeObjects)m.visible=arrow.visible=!cut.checked||a>=Math.PI/2;redrawField()}
+function applyCut(){rear.geometry.dispose();rear.geometry=rearPlate(cut.checked);floor.geometry.dispose();floor.geometry=plenumFloor(cut.checked);anodeMesh.geometry.dispose();anodeMesh.geometry=perforatedAnode(cut.checked);for(const {mesh,args} of rings){mesh.geometry.dispose();mesh.geometry=ringGeometry(...args,cut.checked)}for(const {m,arrow,a} of holeObjects)m.visible=arrow.visible=!cut.checked||a>=Math.PI/2;redrawField()}
 cut.onchange=()=>{clearOverlay();applyCut();renderSelection();};field.onchange=closed.onchange=redrawField;document.querySelector('#reverse').onclick=()=>{reversed=!reversed;field.checked=true;redrawField()};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,.001,13);orbit.target.set(0,0,0);orbit.update()};
 document.querySelector('#side').onclick=()=>{camera.position.set(13,0,0);orbit.target.set(0,0,0);orbit.update()};
@@ -91,8 +107,8 @@ function renderSelection(){
 function choose(gs,name,description){selected=gs;hovered=[];detail.replaceChildren();if(gs.length){const h=document.createElement('h2'),p=document.createElement('p');h.textContent=name;p.textContent=description;detail.append(h,p);}else detail.textContent='选择部件查看说明。';renderSelection();}
 function bindNode(el,gs,name,description){nodes.push({el,groups:gs});el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=gs;renderSelection();}});el.addEventListener('pointerleave',()=>{hovered=[];renderSelection();});el.addEventListener('click',()=>choose(gs,name,description));}
 function branch(name,parts,description){const d=document.createElement('details');d.className='branch';d.open=true;const summary=document.createElement('summary');summary.textContent=name;d.append(summary);const gs=parts.map(p=>p.group);bindNode(summary,gs,name,description);for(const p of parts){const g=p.group,btn=document.createElement('button'),dot=document.createElement('span');btn.className='node';dot.className='dot';dot.style.background='#'+g.userData.color.toString(16).padStart(6,'0');btn.append(dot,g.userData.name);bindNode(btn,[g],g.userData.name,g.userData.description);d.append(btn);}tree.append(d);}
-branch('放电系统',[ceramic,anode,cathode],'陶瓷壁围成环形放电通道，阳极和阴极构成放电回路。');
-branch('供气系统',[gas,holes],'推进剂经分配腔及阳极供气孔进入通道。');
+branch('放电系统',[ceramic,cathode],'陶瓷壁围成环形放电通道，阳极和阴极构成放电回路。');
+branch('阳极与供气组件',[anode,gas,inletPart,holes],'集成式阳极：中性气体经空心进气管、环形分配腔和面板贯通孔进入放电通道。绿色路径为定性透视示意。');
 branch('磁路系统',[poles,coils,yoke],'励磁线圈、磁极及磁轭共同建立磁场。');
 const fieldNode=document.createElement('button');fieldNode.className='node';fieldNode.textContent='显示磁感线';fieldNode.onclick=()=>{field.checked=!field.checked;redrawField();};tree.append(fieldNode);
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down;
