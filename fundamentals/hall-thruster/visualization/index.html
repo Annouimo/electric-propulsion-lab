@@ -184,7 +184,7 @@ physicsLayer('放电电源连接','红线连接阳极与电源正端，蓝线连
  const addButton=(name,fn)=>{const b=document.createElement('button');b.textContent=name;b.onclick=fn;controls.append(b);return b;};
  const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=3000;slider.step=1;slider.value=0;slider.style.width='100%';slider.setAttribute('aria-label','时间');controls.append(slider);
  const note=document.createElement('div');note.style.cssText='font-size:11px;line-height:1.5';note.textContent='蓝：无碰撞电子 · 绿：含碰撞电子 · 灰：事件靶氙原子 · 橙：散射';controls.append(note);
- const speed=document.createElement('select');for(const n of [.1,.25,1,2]){const o=document.createElement('option');o.value=n;o.textContent=n+'×';speed.append(o);}speed.value='.25';controls.append(speed);
+ const speed=document.createElement('select');for(const n of [.1,.25,1,2]){const o=document.createElement('option');o.value=n;o.textContent=n+'×';speed.append(o);}speed.value='0.25';controls.append(speed);
  const trailCheck=document.createElement('input');trailCheck.type='checkbox';trailCheck.checked=true;const trailLabel=document.createElement('label');trailLabel.append(trailCheck,' 轨迹');controls.append(trailLabel);
  const eventCheck=document.createElement('input');eventCheck.type='checkbox';eventCheck.checked=true;const eventLabel=document.createElement('label');eventLabel.append(eventCheck,' 碰撞');controls.append(eventLabel);
  const eventStatus=document.createElement('div');controls.append(eventStatus);
@@ -204,7 +204,7 @@ physicsLayer('放电电源连接','红线连接阳极与电源正端，蓝线连
  pauseButton.onclick=()=>setPlaying(!playing);document.querySelector('#restartParticles').onclick=()=>{frame=0;setPlaying(true);};
  slider.oninput=()=>{frame=+slider.value;setPlaying(false);};
  addButton('单步',()=>{setPlaying(false);frame=Math.min(3000,Math.floor(frame)+1);});
- addButton('下一次碰撞',()=>{const t=coll.tracks[tracked];if(!coll.group.visible||!t)return;const h=t.d.hits.find(h=>h.i>frame+.01);if(h){frame=h.i;setPlaying(false);}else eventStatus.textContent='该电子无后续碰撞';});
+ addButton('下一次碰撞',()=>{const t=coll.tracks[tracked];if(!coll.group.visible||!t)return;const h=t.d.hits.find(h=>h.i>frame+.01);if(h){frame=h.i;setPlaying(false);}else setPlaying(false);eventStatus.textContent='该电子无后续碰撞';});
  addButton('跟踪 / 恢复',()=>{if(focus){restoreFocus();return;}saved={p:camera.position.clone(),t:orbit.target.clone()};focus=true;});
  addButton('切换电子',()=>{tracked=(tracked+1)%6;});
  function animateParticles(){if(controls.hidden)return;const now=performance.now();if(playing)frame=Math.min(3000,frame+Math.min(100,now-last)*.2*Number(speed.value));last=now;if(frame>=3000&&playing)setPlaying(false);const k=Math.floor(frame);slider.value=k;
