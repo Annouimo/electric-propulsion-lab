@@ -123,6 +123,41 @@ branch('磁路系统',[poles,outerPole,coils,outerCoil,core,outerCore,yoke],'励
 const fieldNode=document.createElement('button');fieldNode.className='node';fieldNode.textContent='显示磁感线';fieldNode.onclick=()=>{field.checked=!field.checked;redrawField();};tree.append(fieldNode);
 const currentNode=document.createElement('button');currentNode.className='node';currentNode.textContent='显示线圈电流方向';currentNode.onclick=()=>{currentGroup.visible=!currentGroup.visible;currentNode.textContent=currentGroup.visible?'隐藏线圈电流方向':'显示线圈电流方向';};tree.append(currentNode);
 const loopNode=document.createElement('button');loopNode.className='node';loopNode.textContent='显示闭合磁路';loopNode.onclick=()=>{closed.checked=!closed.checked;field.checked=closed.checked;redrawField();loopNode.textContent=closed.checked?'隐藏闭合磁路':'显示闭合磁路';};tree.append(loopNode);
+
+// Qualitative teaching layers, not a self-consistent plasma solution.
+const physicsLayers=[];
+function physicsLayer(name,description,build){
+ const g=new THREE.Group();scene.add(g);g.visible=false;build(g);
+ physicsLayers.push(g);
+ const b=document.createElement('button');b.className='node';b.textContent=name;
+ b.onclick=()=>{g.visible=!g.visible;b.classList.toggle('selected',g.visible);if(g.visible){detail.replaceChildren();const h=document.createElement('h2'),p=document.createElement('p');h.textContent=name;p.textContent=description;detail.append(h,p);}};
+ physicsTree.append(b);return g;
+}
+const physicsTree=document.createElement('details');physicsTree.className='branch';physicsTree.open=true;const physicsTitle=document.createElement('summary');physicsTitle.textContent='工作原理（定性图层）';physicsTree.append(physicsTitle);tree.append(physicsTree);
+function teachingArrow(g,from,to,color){const a=new THREE.Vector3(...from),d=new THREE.Vector3(...to).sub(a);const arrow=new THREE.ArrowHelper(d.clone().normalize(),a,d.length(),color,.13,.085);arrow.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=8;}});g.add(arrow);}
+function teachingLine(g,points,color){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color,depthTest:false,depthWrite:false,transparent:true,opacity:.85}));l.renderOrder=7;g.add(l);}
+physicsLayer('放电与羽流等离子体','淡紫色区域表示通道内及出口外存在电子和离子；不是实体，也不是密度计算结果。外部等离子体不等于阴极电势。',g=>{
+ const m=new THREE.MeshBasicMaterial({color:0x9871c8,transparent:true,opacity:.20,depthWrite:false,side:THREE.DoubleSide});
+ const a=new THREE.Mesh(ringGeometry(1.36,2.34,-1.24,1,true),m);g.add(a);
+ const b=new THREE.Mesh(ringGeometry(1.0,2.85,1,2.45,true),m);g.add(b);
+ const c=new THREE.Mesh(new THREE.SphereGeometry(.42,24,16),m);c.position.set(3.35,0,1.48);g.add(c);
+});
+physicsLayer('阴极电子的两种去向','蓝色箭头：一部分电子经外部等离子体进入通道并最终到达阳极；另一部分进入喷出的离子束实现中和。箭头仅表示净输运去向，不是单粒子轨迹。',g=>{
+ const paths=[[[3.55,0,1.4],[3.05,-.35,1.8],[1.9,-.65,1.65],[1.9,-.65,.6],[1.9,-.65,-1.2]],[[3.55,0,1.4],[3.05,-.2,1.9],[2.3,-.4,2.35],[1.8,-.5,3.0]]];
+ for(const path of paths){teachingLine(g,path,0x2867b1);for(let i=1;i<path.length;i++)teachingArrow(g,path[i-1],path[i],0x2867b1);}
+});
+physicsLayer('轴向电场与等势面','橙色箭头表示典型轴向电场，指向出口；半透明环形截面表示近似等势面。出口附近间距较小仅表示典型电势梯度较大，不是计算结果。',g=>{
+ for(const z of [-1.15,-.4,.25,.55,.75,.95,1.2,1.65]){const m=new THREE.MeshBasicMaterial({color:0xe0a33b,transparent:true,opacity:.19,depthWrite:false,side:THREE.DoubleSide});const a=new THREE.Mesh(ringGeometry(1.36,2.34,z,z+.012,true),m);g.add(a);}
+ for(const a of [2.2,3.7,5.2]){const r=1.85;teachingArrow(g,[r*Math.cos(a),r*Math.sin(a),.2],[r*Math.cos(a),r*Math.sin(a),1.25],0xd17822);}
+});
+physicsLayer('放电电源连接','红线连接阳极与电源正端，蓝线连接空心阴极与负端。外部线段仅为电路示意，不代表实际布线。',g=>{
+ const plus=[-3.9,-1.2,-2.6],minus=[-3.9,1.2,-2.6];
+ teachingLine(g,[[ix,iy,-1.32],[-3.6,-1.2,-1.32],plus],0xc64b40);
+ teachingLine(g,[[3.55,0,.65],[4.05,0,-2.6],[4.05,1.2,-2.6],minus],0x2867b1);
+ function terminal(pos,color,sign){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.arc(64,64,48,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.font='bold 75px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign,64,64);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvas),depthTest:false}));sprite.position.set(...pos);sprite.scale.set(.6,.6,1);sprite.renderOrder=9;g.add(sprite);}
+ terminal(plus,'#c64b40','+');terminal(minus,'#2867b1','−');
+});
+
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down;
 function pick(e){const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(groups.filter(g=>g.visible),true).find(h=>h.object.isMesh);let obj=hit?.object;while(obj&&!groups.includes(obj))obj=obj.parent;return obj;}
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
